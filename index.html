@@ -22,18 +22,16 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body { background-color: #020617; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-    .view { display: none; }
-    .view.active { display: flex; flex-direction: column; }
-    .pill-btn.active { background-color: #E30613; color: white; }
+    .view { display: none !important; }
+    .view.active { display: flex !important; flex-direction: column; }
+    .pill-btn.active { background-color: #E30613 !important; color: white !important; border-color: #E30613 !important; }
     .pill-btn { transition: all 0.2s; }
-    #qr-scanner-modal { display: none; }
-    #qr-scanner-modal.open { display: flex; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { animation: spin 1s linear infinite; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
-      #print-area { position: fixed; left: 0; top: 0; width: 100%; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; background: white; }
     }
     .qr-card {
       display: inline-flex; flex-direction: column; align-items: center;
@@ -72,7 +70,7 @@
 <!-- ============================================================ -->
 <!--  LOGIN VIEW                                                   -->
 <!-- ============================================================ -->
-<div id="view-login" class="view min-h-screen flex flex-col items-center justify-center px-6 py-12">
+<div id="view-login" class="view min-h-screen items-center justify-center px-6 py-12">
   <div class="w-full max-w-sm">
     <!-- Logo -->
     <div class="text-center mb-8">
@@ -92,9 +90,10 @@
 
       <label class="block text-slate-400 text-xs mb-1 font-medium">DNI / CE</label>
       <input id="login-dni" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12"
-        class="w-full bg-slate-800 text-slate-100 rounded-xl px-4 py-3 text-sm mb-1 border border-slate-700 focus:outline-none focus:border-brand"
+        onkeydown="if(event.key==='Enter') handleLogin()"
+        class="w-full bg-slate-800 text-slate-100 rounded-xl px-4 py-3 text-sm mb-3 border border-slate-700 focus:outline-none focus:border-brand"
         placeholder="Ej: 72606327" />
-      <div id="login-error" class="text-red-400 text-xs mb-4 hidden">DNI incorrecto. Intenta de nuevo.</div>
+      <div id="login-error" class="text-red-400 text-xs mb-3 hidden">DNI incorrecto. Intenta de nuevo.</div>
 
       <button id="login-btn" onclick="handleLogin()"
         class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-sm transition-colors">
@@ -109,16 +108,16 @@
 <!-- ============================================================ -->
 <!--  TECH SCAN VIEW                                              -->
 <!-- ============================================================ -->
-<div id="view-scan" class="view min-h-screen flex flex-col">
+<div id="view-scan" class="view min-h-screen">
   <!-- Header -->
   <header class="flex items-center justify-between px-4 py-4 bg-slate-900 border-b border-slate-800">
     <div>
-      <div class="text-brand font-black text-lg leading-none">MTO</div>
-      <div class="text-slate-400 text-xs">Mantenimiento | Planta</div>
+      <div class="text-brand font-black text-base leading-none">MANTENIMIENTO</div>
+      <div class="text-slate-400 text-xs">Planta | Conoce a tu Equipo</div>
     </div>
     <div class="flex items-center gap-3">
       <span id="scan-user-name" class="text-slate-300 text-sm"></span>
-      <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+      <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-500 hover:text-slate-300 p-1">
         <i data-lucide="log-out" class="w-4 h-4"></i>
       </button>
     </div>
@@ -133,7 +132,6 @@
       <h2 class="text-slate-100 font-bold text-xl mb-2">Escanear Equipo</h2>
       <p class="text-slate-400 text-sm mb-6">Fotografía el código QR del equipo para ver sus detalles</p>
 
-      <!-- Hidden file input -->
       <input type="file" id="qr-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleQrFile(event)" />
 
       <button onclick="document.getElementById('qr-file-input').click()"
@@ -158,17 +156,17 @@
 <!-- ============================================================ -->
 <!--  MACHINE DETAIL VIEW                                         -->
 <!-- ============================================================ -->
-<div id="view-detail" class="view min-h-screen flex flex-col">
+<div id="view-detail" class="view min-h-screen">
   <!-- Header -->
   <header class="flex items-center gap-3 px-4 py-4 bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
     <button id="detail-back-btn" onclick="goBack()" class="text-slate-400 hover:text-slate-200 p-1">
       <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </button>
     <div class="flex-1 min-w-0">
-      <div class="text-brand font-black text-sm leading-none">MTO</div>
+      <div class="text-brand font-black text-xs leading-none">MANTENIMIENTO</div>
       <div class="text-slate-200 font-semibold text-sm truncate" id="detail-header-name">—</div>
     </div>
-    <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+    <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-500 hover:text-slate-300 p-1">
       <i data-lucide="log-out" class="w-4 h-4"></i>
     </button>
   </header>
@@ -206,7 +204,7 @@
         </a>
         <a id="btn-planos" href="#" target="_blank" rel="noopener"
           class="flex items-center gap-3 w-full bg-slate-800 hover:bg-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 transition-colors">
-          <i data-lucide="file-diagram" class="w-5 h-5 text-brand flex-shrink-0"></i>
+          <i data-lucide="file-text" class="w-5 h-5 text-brand flex-shrink-0"></i>
           <span>Planos Eléctricos</span>
           <i data-lucide="external-link" class="w-4 h-4 text-slate-500 ml-auto"></i>
         </a>
@@ -226,15 +224,8 @@
         </button>
       </div>
 
-      <!-- Consumables Tab -->
-      <div id="tab-consumables" class="space-y-2">
-        <!-- filled by JS -->
-      </div>
-
-      <!-- Lubrication Tab -->
-      <div id="tab-lubrication" class="space-y-2 hidden">
-        <!-- filled by JS -->
-      </div>
+      <div id="tab-consumables" class="space-y-2"></div>
+      <div id="tab-lubrication" class="space-y-2 hidden"></div>
     </div>
 
     <!-- Print QR (admin only) -->
@@ -251,20 +242,20 @@
 <!-- ============================================================ -->
 <!--  ADMIN LIST VIEW                                             -->
 <!-- ============================================================ -->
-<div id="view-admin" class="view min-h-screen flex flex-col">
+<div id="view-admin" class="view min-h-screen">
   <!-- Header -->
   <header class="px-4 pt-5 pb-3 bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
     <div class="flex items-center justify-between mb-3">
       <div>
-        <div class="text-brand font-black text-xl leading-none">MTO</div>
-        <div class="text-slate-400 text-xs">Mantenimiento | Planta</div>
+        <div class="text-brand font-black text-lg leading-none">MANTENIMIENTO</div>
+        <div class="text-slate-400 text-xs">Planta | Catálogo de Equipos</div>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openPrintAll()"
           class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl flex items-center gap-1 border border-slate-700">
           <i data-lucide="printer" class="w-3.5 h-3.5"></i> QR Todos
         </button>
-        <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+        <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-500 hover:text-slate-300 p-1">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
@@ -273,20 +264,16 @@
     <!-- Search -->
     <div class="relative mb-3">
       <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input id="admin-search" type="text" placeholder="Buscar equipo..." oninput="filterMachines()"
+      <input id="admin-search" type="text" placeholder="Buscar equipo, SAP o marca..." oninput="filterMachines()"
         class="w-full bg-slate-800 text-slate-100 rounded-xl pl-9 pr-4 py-2.5 text-sm border border-slate-700 focus:outline-none focus:border-brand" />
     </div>
 
     <!-- Area filters -->
-    <div id="area-filters" class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-      <!-- filled by JS -->
-    </div>
+    <div id="area-filters" class="flex gap-2 overflow-x-auto pb-1"></div>
   </header>
 
   <!-- Machine grid -->
-  <div id="admin-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto w-full">
-    <!-- filled by JS -->
-  </div>
+  <div id="admin-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto w-full"></div>
 
   <div id="admin-empty" class="hidden text-center text-slate-500 py-16 text-sm">
     No se encontraron equipos.
@@ -296,9 +283,7 @@
 <!-- ============================================================ -->
 <!--  PRINT AREA (hidden, used for print)                        -->
 <!-- ============================================================ -->
-<div id="print-area" class="hidden p-4 text-center">
-  <!-- filled by JS before print -->
-</div>
+<div id="print-area" class="hidden p-4 text-center"></div>
 
 <!-- ============================================================ -->
 <!--  PRINT PREVIEW MODAL                                        -->
@@ -317,9 +302,7 @@
       </button>
     </div>
   </div>
-  <div id="print-preview-content" class="flex-1 overflow-y-auto p-4">
-    <!-- filled by JS -->
-  </div>
+  <div id="print-preview-content" class="flex-1 overflow-y-auto p-4"></div>
 </div>
 
 <!-- ============================================================ -->
@@ -327,7 +310,7 @@
 <!-- ============================================================ -->
 <script>
 // ----------------------------------------------------------------
-// CONFIG — Fill these after creating Power Automate and hosting
+// CONFIG
 // ----------------------------------------------------------------
 const CONFIG = {
   POWER_AUTOMATE_URL: 'https://defaultc70c0e9f2dc54c16ad4d602c3516b2.9a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/03b429f3a2834b3d8e905e6b85f5f463/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=2iTBiXGGlo4VthhgmjO9B3D2W49pFqgjZKdzhgAXIOs',
@@ -336,7 +319,7 @@ const CONFIG = {
 };
 
 // ----------------------------------------------------------------
-// FALLBACK DATA — All users (for offline / fallback mode)
+// FALLBACK DATA — Usuarios
 // ----------------------------------------------------------------
 const FALLBACK_USERS = [
   { name: 'Garcia Iparraguirre Gabriel Enrique', dni: '72606327', isAdmin: true },
@@ -359,8 +342,7 @@ const FALLBACK_USERS = [
 ];
 
 // ----------------------------------------------------------------
-// FALLBACK MACHINES — 68 equipos (datos de Google Sheets originales)
-// Actualiza manualOp / manualDespiece / planos con tus links de SharePoint o Google Drive
+// FALLBACK MACHINES — 68 equipos
 // ----------------------------------------------------------------
 const FALLBACK_MACHINES = [
   { id:'EQ_1',  sap:'400006',  name:'PRODUCTOR DE HIELO',                        area:'PLANTA',  brand:'HOWE',         model:'101-RL',                  manualOp:'', manualDespiece:'', planos:'', consumables:[{desc:'Sello mecánico eje agitador',partNo:'HOW-SM-10',qty:'2 en almacén',notes:'Inspección mensual'},{desc:'Filtro de agua de entrada',partNo:'FLT-SED-20',qty:'5 en almacén',notes:'Cambio bimestral'}], lubrication:[{point:'Cojinete principal',lubricant:'Grasa Grado Alimenticio NSF H1',freq:'Quincenal',qty:'2 bombazos'}] },
@@ -430,7 +412,7 @@ const FALLBACK_MACHINES = [
   { id:'EQ_65', sap:'400220',  name:'CALDERO 150 BHP',                           area:'PLANTA',  brand:'INTESA', model:'PHT-150-4-WB-CS-GLP',           manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
   { id:'EQ_66', sap:'400025',  name:'SECADOR KAESER',                            area:'PLANTA',  brand:'KAESER', model:'TD51',                           manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
   { id:'EQ_67', sap:'400024',  name:'COMPRESOR KAESER ASD40',                    area:'PLANTA',  brand:'KAESER', model:'ASD40',                          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
-  { id:'EQ_68', sap:'400051',  name:'COMPRESOR KAESER AIRTOWER 7.5C',            area:'PLANTA',  brand:'KAESER', model:'AIRTOWER 7.5C',                  manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_68', sap:'400051',  name:'COMPRESOR KAESER AIRTOWER 7.5C',            area:'PLANTA',  brand:'KAESER', model:'AIRTOWER 7.5C',                  manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] }
 ];
 
 // ----------------------------------------------------------------
@@ -447,57 +429,96 @@ let previousView = null;
 // HELPERS
 // ----------------------------------------------------------------
 function normalize(str) {
-  return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function safeIcons() {
+  try {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  } catch (e) {}
 }
 
 function showBanner(msg) {
-  document.getElementById('error-banner-msg').textContent = msg;
-  document.getElementById('error-banner').classList.remove('hidden');
+  const msgEl = document.getElementById('error-banner-msg');
+  const banEl = document.getElementById('error-banner');
+  if (msgEl && banEl) {
+    msgEl.textContent = msg;
+    banEl.classList.remove('hidden');
+  }
 }
 
 function setLoadingProgress(pct, msg) {
-  document.getElementById('loading-bar').style.width = pct + '%';
-  document.getElementById('loading-status').textContent = msg;
+  const bar = document.getElementById('loading-bar');
+  const st = document.getElementById('loading-status');
+  if (bar) bar.style.width = pct + '%';
+  if (st) st.textContent = msg;
 }
 
 function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  lucide.createIcons();
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  safeIcons();
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 // ----------------------------------------------------------------
-// DATA FETCHING
+// DATA FETCHING & MAPPING
 // ----------------------------------------------------------------
+function extractSharePointText(val, fallback) {
+  if (val === null || val === undefined) return fallback;
+  if (typeof val === 'object') {
+    if (val.Value !== undefined) return String(val.Value).trim() || fallback;
+    if (val.Url !== undefined) return String(val.Url).trim() || fallback;
+    return fallback;
+  }
+  return String(val).trim() || fallback;
+}
+
 function mapSharePointMachine(item) {
-  // EsAdmin field in SharePoint returns boolean as "1"/"0" or true/false depending on flow
-  const boolVal = (v) => v === true || v === 1 || v === '1' || v === 'Yes' || v === 'Sí';
+  const sap = extractSharePointText(item.CodigoSAP, '-');
+  const name = extractSharePointText(item.Title || item.NombreEquipo, '');
+  const fbMatch = FALLBACK_MACHINES.find(f =>
+    (sap !== '-' && f.sap === sap) || normalize(f.name) === normalize(name)
+  );
+
   return {
-    id: 'SP_' + item.ID,
-    sap: item.CodigoSAP || '-',
-    name: item.Title || item.NombreEquipo || '',
-    area: item.Area || 'PLANTA',
-    brand: item.Marca || '-',
-    model: item.Modelo || '-',
-    manualOp: item.ManualOperacion || '',
-    manualDespiece: item.ManualDespiece || '',
-    planos: item.PlanosElectricos || '',
-    consumables: [],
-    lubrication: []
+    id: 'SP_' + (item.ID || item.Id || ''),
+    sap: sap,
+    name: name,
+    area: extractSharePointText(item.Area, 'PLANTA'),
+    brand: extractSharePointText(item.Marca, '-'),
+    model: extractSharePointText(item.Modelo, '-'),
+    manualOp: extractSharePointText(item.ManualOperacion, ''),
+    manualDespiece: extractSharePointText(item.ManualDespiece, ''),
+    planos: extractSharePointText(item.PlanosElectricos, ''),
+    consumables: fbMatch ? fbMatch.consumables : [],
+    lubrication: fbMatch ? fbMatch.lubrication : []
   };
 }
 
 function mapSharePointUser(item) {
+  const rawAdmin = item.EsAdmin;
+  const adminStr = normalize(String(rawAdmin));
   return {
-    name: item.Title || item.Nombre || '',
-    dni: String(item.DNI || '').padStart(8, '0'),
-    isAdmin: item.EsAdmin === true || item.EsAdmin === 1 || item.EsAdmin === '1' || item.EsAdmin === 'Sí' || item.EsAdmin === 'Yes'
+    name: extractSharePointText(item.Title || item.Nombre, ''),
+    dni: String(item.DNI || '').trim().padStart(8, '0'),
+    isAdmin: rawAdmin === true || rawAdmin === 1 || adminStr === '1' || adminStr === 'si' || adminStr === 'yes' || adminStr === 'true'
   };
 }
 
 async function fetchAppData() {
-  if (CONFIG.POWER_AUTOMATE_URL === 'TU_URL_POWER_AUTOMATE_AQUI') {
-    return null; // No URL configured, skip fetch
+  if (!CONFIG.POWER_AUTOMATE_URL || CONFIG.POWER_AUTOMATE_URL === 'TU_URL_POWER_AUTOMATE_AQUI') {
+    return null;
   }
   const controller = new AbortController();
   const tid = setTimeout(() => controller.abort(), CONFIG.FETCH_TIMEOUT_MS);
@@ -523,7 +544,6 @@ async function fetchAppData() {
 async function init() {
   setLoadingProgress(20, 'Cargando datos...');
 
-  // Try live data
   let liveData = null;
   try {
     liveData = await fetchAppData();
@@ -531,11 +551,18 @@ async function init() {
     showBanner('Sin conexión al servidor. Usando datos locales. (' + e.message + ')');
   }
 
-  if (liveData && liveData.machines && liveData.users) {
-    appData.machines = liveData.machines.map(mapSharePointMachine);
-    appData.users = liveData.users.map(mapSharePointUser);
-    usingFallback = false;
-  } else {
+  try {
+    if (liveData && Array.isArray(liveData.machines) && Array.isArray(liveData.users) && liveData.users.length > 0) {
+      appData.machines = liveData.machines.map(mapSharePointMachine).filter(m => m.name);
+      appData.users = liveData.users.map(mapSharePointUser).filter(u => u.name);
+      usingFallback = false;
+    } else {
+      appData.machines = FALLBACK_MACHINES;
+      appData.users = FALLBACK_USERS;
+      usingFallback = true;
+    }
+  } catch (e) {
+    showBanner('Error procesando datos del servidor. Usando respaldo local.');
     appData.machines = FALLBACK_MACHINES;
     appData.users = FALLBACK_USERS;
     usingFallback = true;
@@ -543,17 +570,27 @@ async function init() {
 
   setLoadingProgress(60, 'Configurando interfaz...');
 
-  // Restore session
+  // Populate login dropdown immediately so it is never empty
+  buildLoginDropdown();
+  document.getElementById('data-source-indicator').textContent =
+    usingFallback ? '⚠ Modo sin conexión' : '✓ Datos actualizados';
+
+  // Restore and re-validate saved session against current user list
   try {
     const saved = localStorage.getItem('mto_planta_user');
     if (saved) {
-      currentUser = JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      const matched = appData.users.find(u => normalize(u.name) === normalize(parsed.name));
+      if (matched) {
+        currentUser = matched;
+      } else {
+        localStorage.removeItem('mto_planta_user');
+      }
     }
-  } catch(e) {}
+  } catch (e) {}
 
-  setLoadingProgress(90, 'Listo');
+  setLoadingProgress(95, 'Listo');
 
-  // Check URL params
   const params = new URLSearchParams(window.location.search);
   const sapParam = params.get('sap');
   const idParam  = params.get('id');
@@ -562,14 +599,18 @@ async function init() {
     document.getElementById('loading-screen').style.display = 'none';
 
     if (!currentUser) {
-      buildLoginDropdown();
       showView('view-login');
-      document.getElementById('data-source-indicator').textContent =
-        usingFallback ? '⚠ Modo sin conexión' : '✓ Datos actualizados';
     } else {
-      afterLogin(sapParam, idParam);
+      try {
+        afterLogin(sapParam, idParam);
+      } catch (e) {
+        showBanner('Error al iniciar sesión automática: ' + e.message);
+        currentUser = null;
+        try { localStorage.removeItem('mto_planta_user'); } catch (_) {}
+        showView('view-login');
+      }
     }
-  }, 500);
+  }, 350);
 }
 
 // ----------------------------------------------------------------
@@ -577,8 +618,9 @@ async function init() {
 // ----------------------------------------------------------------
 function buildLoginDropdown() {
   const sel = document.getElementById('login-name');
+  if (!sel) return;
   sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
-  const sorted = [...appData.users].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = [...appData.users].sort((a, b) => a.name.localeCompare(b.name, 'es'));
   sorted.forEach(u => {
     const opt = document.createElement('option');
     opt.value = u.name;
@@ -589,7 +631,8 @@ function buildLoginDropdown() {
 
 function handleLogin() {
   const selectedName = document.getElementById('login-name').value.trim();
-  const dniInput = document.getElementById('login-dni').value.trim().padStart(8, '0');
+  const rawDni = document.getElementById('login-dni').value.trim();
+  const dniInput = rawDni ? rawDni.padStart(8, '0') : '';
   const errEl = document.getElementById('login-error');
   errEl.classList.add('hidden');
 
@@ -606,37 +649,46 @@ function handleLogin() {
     return;
   }
 
-  const storedDni = String(user.dni || '').padStart(8, '0');
-  if (dniInput !== storedDni) {
+  const storedDni = String(user.dni || '').trim().padStart(8, '0');
+  if (!dniInput || dniInput !== storedDni) {
     errEl.textContent = 'DNI incorrecto. Intenta de nuevo.';
     errEl.classList.remove('hidden');
     return;
   }
 
   currentUser = user;
-  try { localStorage.setItem('mto_planta_user', JSON.stringify(user)); } catch(e) {}
-  afterLogin(null, null);
+  try { localStorage.setItem('mto_planta_user', JSON.stringify(user)); } catch (e) {}
+
+  const params = new URLSearchParams(window.location.search);
+  afterLogin(params.get('sap'), params.get('id'));
+}
+
+function findMachineByParams(sapParam, idParam) {
+  if (idParam) {
+    const byId = appData.machines.find(m => m.id === idParam);
+    if (byId) return byId;
+  }
+  if (sapParam && sapParam !== '-') {
+    return appData.machines.find(m => m.sap === sapParam) || null;
+  }
+  return null;
 }
 
 function afterLogin(sapParam, idParam) {
+  const directMachine = findMachineByParams(sapParam, idParam);
+
   if (currentUser.isAdmin) {
     buildAdminView();
-    // Open detail directly if URL param
-    if (sapParam || idParam) {
-      const m = sapParam
-        ? appData.machines.find(m => m.sap === sapParam)
-        : appData.machines.find(m => m.id === idParam);
-      if (m) { openDetail(m, 'view-admin'); return; }
+    if (directMachine) {
+      openDetail(directMachine, 'view-admin');
+      return;
     }
     showView('view-admin');
   } else {
     document.getElementById('scan-user-name').textContent = currentUser.name.split(' ')[0];
-    // Open detail directly if URL param
-    if (sapParam || idParam) {
-      const m = sapParam
-        ? appData.machines.find(m => m.sap === sapParam)
-        : appData.machines.find(m => m.id === idParam);
-      if (m) { openDetail(m, 'view-scan'); return; }
+    if (directMachine) {
+      openDetail(directMachine, 'view-scan');
+      return;
     }
     showView('view-scan');
   }
@@ -645,7 +697,9 @@ function afterLogin(sapParam, idParam) {
 function handleLogout() {
   currentUser = null;
   currentMachine = null;
-  try { localStorage.removeItem('mto_planta_user'); } catch(e) {}
+  try { localStorage.removeItem('mto_planta_user'); } catch (e) {}
+  document.getElementById('login-dni').value = '';
+  document.getElementById('login-error').classList.add('hidden');
   buildLoginDropdown();
   showView('view-login');
 }
@@ -656,42 +710,41 @@ function handleLogout() {
 async function handleQrFile(event) {
   const file = event.target.files[0];
   if (!file) return;
-  document.getElementById('scan-error').classList.add('hidden');
-  document.getElementById('scan-loading').classList.remove('hidden');
+  const errEl = document.getElementById('scan-error');
+  const loadEl = document.getElementById('scan-loading');
+  errEl.classList.add('hidden');
+  loadEl.classList.remove('hidden');
 
   try {
     const scanner = new Html5Qrcode('qr-hidden-scanner');
     const result = await scanner.scanFile(file, false);
-    document.getElementById('scan-loading').classList.add('hidden');
+    loadEl.classList.add('hidden');
     handleQrResult(result);
   } catch (e) {
-    document.getElementById('scan-loading').classList.add('hidden');
-    document.getElementById('scan-error').classList.remove('hidden');
+    loadEl.classList.add('hidden');
+    errEl.textContent = 'No se pudo leer el QR. Asegúrate de enfocar bien el código.';
+    errEl.classList.remove('hidden');
   }
-  // Reset input so same file can be re-scanned
   event.target.value = '';
 }
 
 function handleQrResult(text) {
-  // Extract sap or id from URL or plain text
   let machine = null;
   try {
     const url = new URL(text);
     const params = new URLSearchParams(url.search);
-    const sap = params.get('sap');
-    const id  = params.get('id');
-    machine = sap ? appData.machines.find(m => m.sap === sap)
-                  : id ? appData.machines.find(m => m.id === id) : null;
+    machine = findMachineByParams(params.get('sap'), params.get('id'));
   } catch {
-    // Plain SAP code
-    machine = appData.machines.find(m => m.sap === text.trim());
+    machine = appData.machines.find(m => m.sap !== '-' && m.sap === text.trim()) ||
+              appData.machines.find(m => m.id === text.trim());
   }
 
   if (machine) {
     openDetail(machine, 'view-scan');
   } else {
-    document.getElementById('scan-error').classList.remove('hidden');
-    document.getElementById('scan-error').textContent = 'Equipo no encontrado. Código: ' + text;
+    const errEl = document.getElementById('scan-error');
+    errEl.textContent = 'Equipo no encontrado. Código: ' + text;
+    errEl.classList.remove('hidden');
   }
 }
 
@@ -699,6 +752,7 @@ function handleQrResult(text) {
 // MACHINE DETAIL
 // ----------------------------------------------------------------
 function openDetail(machine, fromView) {
+  if (!machine) return;
   currentMachine = machine;
   previousView = fromView;
 
@@ -709,15 +763,12 @@ function openDetail(machine, fromView) {
   document.getElementById('detail-brand-model').textContent =
     [machine.brand, machine.model].filter(v => v && v !== '-').join(' · ');
 
-  // Document buttons
-  setDocButton('btn-manual-op',      machine.manualOp,      'Manual de Operación');
-  setDocButton('btn-manual-despiece', machine.manualDespiece, 'Manual de Despiece');
-  setDocButton('btn-planos',         machine.planos,         'Planos Eléctricos');
+  setDocButton('btn-manual-op',       machine.manualOp);
+  setDocButton('btn-manual-despiece', machine.manualDespiece);
+  setDocButton('btn-planos',          machine.planos);
 
-  // Admin print button
-  document.getElementById('detail-qr-section').classList.toggle('hidden', !currentUser.isAdmin);
+  document.getElementById('detail-qr-section').classList.toggle('hidden', !(currentUser && currentUser.isAdmin));
 
-  // Tabs
   renderConsumables(machine.consumables);
   renderLubrication(machine.lubrication);
   switchTab('consumables');
@@ -725,7 +776,7 @@ function openDetail(machine, fromView) {
   showView('view-detail');
 }
 
-function setDocButton(btnId, url, label) {
+function setDocButton(btnId, url) {
   const btn = document.getElementById(btnId);
   if (url && url.trim() !== '') {
     btn.href = url;
@@ -737,11 +788,7 @@ function setDocButton(btnId, url, label) {
 }
 
 function goBack() {
-  if (previousView === 'view-admin') {
-    showView('view-admin');
-  } else {
-    showView('view-scan');
-  }
+  showView(previousView === 'view-admin' ? 'view-admin' : 'view-scan');
 }
 
 function switchTab(tab) {
@@ -764,11 +811,11 @@ function renderConsumables(items) {
   }
   container.innerHTML = items.map(c => `
     <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
-      <div class="font-semibold text-slate-200 text-sm">${c.desc || ''}</div>
+      <div class="font-semibold text-slate-200 text-sm">${escapeHtml(c.desc)}</div>
       <div class="flex gap-4 mt-2 text-xs text-slate-400 flex-wrap">
-        ${c.partNo ? `<span class="bg-slate-800 px-2 py-0.5 rounded-full">${c.partNo}</span>` : ''}
-        ${c.qty    ? `<span>📦 ${c.qty}</span>` : ''}
-        ${c.notes  ? `<span class="text-slate-500 italic">— ${c.notes}</span>` : ''}
+        ${c.partNo ? `<span class="bg-slate-800 px-2 py-0.5 rounded-full">${escapeHtml(c.partNo)}</span>` : ''}
+        ${c.qty    ? `<span>📦 ${escapeHtml(c.qty)}</span>` : ''}
+        ${c.notes  ? `<span class="text-slate-500 italic">— ${escapeHtml(c.notes)}</span>` : ''}
       </div>
     </div>
   `).join('');
@@ -782,10 +829,10 @@ function renderLubrication(items) {
   }
   container.innerHTML = items.map(l => `
     <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
-      <div class="font-semibold text-slate-200 text-sm">${l.point || ''}</div>
+      <div class="font-semibold text-slate-200 text-sm">${escapeHtml(l.point)}</div>
       <div class="mt-2 text-xs text-slate-400 space-y-1">
-        <div>🧴 ${l.lubricant || ''}</div>
-        <div>📅 ${l.freq || ''} &nbsp;·&nbsp; ${l.qty || ''}</div>
+        <div>🧴 ${escapeHtml(l.lubricant)}</div>
+        <div>📅 ${escapeHtml(l.freq)} &nbsp;·&nbsp; ${escapeHtml(l.qty)}</div>
       </div>
     </div>
   `).join('');
@@ -795,29 +842,38 @@ function renderLubrication(items) {
 // ADMIN VIEW
 // ----------------------------------------------------------------
 function buildAdminView() {
-  // Build area filter pills
-  const areas = ['TODAS', ...new Set(appData.machines.map(m => m.area).filter(Boolean))].sort();
+  activeAreaFilter = 'TODAS';
+  const uniqueAreas = [...new Set(appData.machines.map(m => String(m.area || 'PLANTA').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const areas = ['TODAS', ...uniqueAreas];
   const filtersEl = document.getElementById('area-filters');
-  filtersEl.innerHTML = areas.map(area => `
-    <button onclick="setAreaFilter('${area}')" id="filter-${area.replace(/ /g,'_')}"
-      class="pill-btn flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 ${area === 'TODAS' ? 'active' : ''}">
-      ${area}
-    </button>
-  `).join('');
-  renderAdminGrid(appData.machines);
+  filtersEl.innerHTML = '';
+
+  areas.forEach(area => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.area = area;
+    btn.textContent = area;
+    btn.className = 'pill-btn flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300' +
+      (area === 'TODAS' ? ' active' : '');
+    btn.onclick = () => setAreaFilter(area);
+    filtersEl.appendChild(btn);
+  });
+
+  filterMachines();
 }
 
 function setAreaFilter(area) {
   activeAreaFilter = area;
-  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('filter-' + area.replace(/ /g,'_'));
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#area-filters .pill-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.area === area);
+  });
   filterMachines();
 }
 
 function filterMachines() {
-  const q = normalize(document.getElementById('admin-search').value);
-  let filtered = appData.machines.filter(m => {
+  const searchEl = document.getElementById('admin-search');
+  const q = normalize(searchEl ? searchEl.value : '');
+  const filtered = appData.machines.filter(m => {
     const matchArea = activeAreaFilter === 'TODAS' || m.area === activeAreaFilter;
     const matchSearch = !q || normalize(m.name).includes(q) || normalize(m.sap).includes(q) || normalize(m.brand).includes(q);
     return matchArea && matchSearch;
@@ -837,19 +893,19 @@ function renderAdminGrid(machines) {
   grid.innerHTML = machines.map(m => {
     const hasManual = m.manualOp || m.manualDespiece || m.planos;
     return `
-    <div onclick="openDetail(appData.machines.find(x=>x.id==='${m.id}'), 'view-admin')"
+    <div onclick="openDetail(appData.machines.find(x=>x.id==='${escapeHtml(m.id)}'), 'view-admin')"
       class="bg-slate-900 rounded-2xl p-4 border border-slate-800 hover:border-brand/50 cursor-pointer transition-all active:scale-95">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-slate-100 font-bold text-sm leading-tight">${m.name}</div>
-          <div class="text-slate-500 text-xs mt-1">${m.brand !== '-' ? m.brand : ''} ${m.model !== '-' ? m.model : ''}</div>
+          <div class="text-slate-100 font-bold text-sm leading-tight">${escapeHtml(m.name)}</div>
+          <div class="text-slate-500 text-xs mt-1">${escapeHtml(m.brand !== '-' ? m.brand : '')} ${escapeHtml(m.model !== '-' ? m.model : '')}</div>
         </div>
         <span class="flex-shrink-0 text-xs font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full whitespace-nowrap">
-          ${m.sap !== '-' ? m.sap : 'S/N'}
+          ${escapeHtml(m.sap !== '-' ? m.sap : 'S/N')}
         </span>
       </div>
       <div class="flex items-center gap-2 mt-3">
-        <span class="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">${m.area}</span>
+        <span class="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">${escapeHtml(m.area)}</span>
         ${hasManual ? '<span class="text-xs text-green-400">📄 Docs</span>' : '<span class="text-xs text-slate-600">Sin docs</span>'}
       </div>
     </div>`;
@@ -860,8 +916,14 @@ function renderAdminGrid(machines) {
 // QR PRINT
 // ----------------------------------------------------------------
 function buildQrUrl(machine) {
-  const base = CONFIG.APP_URL !== 'TU_URL_DE_APP_AQUI' ? CONFIG.APP_URL : window.location.href.split('?')[0];
-  return base + '?sap=' + machine.sap;
+  const base = (CONFIG.APP_URL && CONFIG.APP_URL !== 'TU_URL_DE_APP_AQUI')
+    ? CONFIG.APP_URL
+    : window.location.href.split('?')[0];
+  const sep = base.includes('?') ? '&' : '?';
+  if (machine.sap && machine.sap !== '-') {
+    return base + sep + 'id=' + encodeURIComponent(machine.id) + '&sap=' + encodeURIComponent(machine.sap);
+  }
+  return base + sep + 'id=' + encodeURIComponent(machine.id);
 }
 
 function generateQrCardHtml(machine, containerId) {
@@ -869,8 +931,8 @@ function generateQrCardHtml(machine, containerId) {
     <div class="qr-card">
       <div class="header-label">Conoce a tu Equipo</div>
       <div id="${containerId}" style="width:120px;height:120px;"></div>
-      <div class="eq-name">${machine.name}</div>
-      ${machine.sap !== '-' ? `<div class="eq-sap">SAP: ${machine.sap}</div>` : ''}
+      <div class="eq-name">${escapeHtml(machine.name)}</div>
+      ${machine.sap !== '-' ? `<div class="eq-sap">SAP: ${escapeHtml(machine.sap)}</div>` : ''}
     </div>`;
 }
 
@@ -880,12 +942,15 @@ function printSingleQr(machine) {
   previewEl.innerHTML = generateQrCardHtml(machine, id);
   document.getElementById('print-modal').classList.remove('hidden');
   setTimeout(() => {
-    new QRCode(document.getElementById(id), {
-      text: buildQrUrl(machine),
-      width: 120, height: 120,
-      colorDark: '#0f172a', colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
+    const el = document.getElementById(id);
+    if (el && window.QRCode) {
+      new QRCode(el, {
+        text: buildQrUrl(machine),
+        width: 120, height: 120,
+        colorDark: '#0f172a', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
   }, 100);
 }
 
@@ -898,7 +963,7 @@ function openPrintAll() {
   setTimeout(() => {
     appData.machines.forEach((m, i) => {
       const el = document.getElementById('qr-all-' + i);
-      if (el) {
+      if (el && window.QRCode) {
         new QRCode(el, {
           text: buildQrUrl(m),
           width: 120, height: 120,
@@ -922,11 +987,10 @@ function executePrint() {
 // ----------------------------------------------------------------
 // BOOT
 // ----------------------------------------------------------------
-// Hidden div for html5-qrcode (required)
 document.body.insertAdjacentHTML('beforeend', '<div id="qr-hidden-scanner" class="hidden"></div>');
 
 window.addEventListener('load', () => {
-  lucide.createIcons();
+  safeIcons();
   init();
 });
 </script>
