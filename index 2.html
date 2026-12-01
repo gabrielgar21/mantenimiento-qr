@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mantenimiento | Planta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#E30613', dark: '#B0040E', light: '#FF1A26' }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { background-color: #020617; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+    .view { display: none; }
+    .view.active { display: flex; flex-direction: column; }
+    .pill-btn.active { background-color: #E30613; color: white; }
+    .pill-btn { transition: all 0.2s; }
+    #qr-scanner-modal { display: none; }
+    #qr-scanner-modal.open { display: flex; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 1s linear infinite; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+    .qr-card {
+      display: inline-flex; flex-direction: column; align-items: center;
+      border: 2px solid #1e293b; border-radius: 12px; padding: 16px;
+      background: white; color: #0f172a; width: 200px; margin: 8px;
+      page-break-inside: avoid;
+    }
+    .qr-card .eq-name { font-size: 11px; font-weight: 700; text-align: center; margin-top: 8px; text-transform: uppercase; }
+    .qr-card .eq-sap { font-size: 10px; color: #64748b; margin-top: 2px; }
+    .qr-card .header-label { font-size: 9px; font-weight: 600; color: #E30613; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============================================================ -->
+<!--  ERROR BANNER                                                 -->
+<!-- ============================================================ -->
+<div id="error-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-yellow-500 text-black text-sm px-4 py-2 flex items-start gap-2">
+  <span class="font-bold mt-0.5">⚠</span>
+  <span id="error-banner-msg"></span>
+  <button onclick="document.getElementById('error-banner').classList.add('hidden')" class="ml-auto font-bold">✕</button>
+</div>
+
+<!-- ============================================================ -->
+<!--  LOADING SCREEN                                               -->
+<!-- ============================================================ -->
+<div id="loading-screen" class="fixed inset-0 bg-slate-950 flex flex-col items-center justify-center z-40">
+  <div class="text-brand text-3xl sm:text-4xl font-black tracking-tight mb-1">MANTENIMIENTO</div>
+  <div class="text-slate-400 text-sm mb-8">Planta | Conoce a tu Equipo</div>
+  <div class="w-48 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+    <div id="loading-bar" class="bg-brand h-full rounded-full transition-all duration-500" style="width:10%"></div>
+  </div>
+  <div id="loading-status" class="text-slate-500 text-xs mt-3">Iniciando...</div>
+</div>
+
+<!-- ============================================================ -->
+<!--  LOGIN VIEW                                                   -->
+<!-- ============================================================ -->
+<div id="view-login" class="view min-h-screen flex flex-col items-center justify-center px-6 py-12">
+  <div class="w-full max-w-sm">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="text-brand text-3xl sm:text-4xl font-black tracking-tight">MANTENIMIENTO</div>
+      <div class="text-slate-300 text-base font-semibold mt-1">Planta</div>
+      <div class="text-slate-500 text-xs mt-1">Conoce a tu Equipo</div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 shadow-xl">
+      <h2 class="text-slate-200 font-semibold text-sm mb-4 uppercase tracking-widest">Identificación</h2>
+
+      <label class="block text-slate-400 text-xs mb-1 font-medium">Tu nombre</label>
+      <select id="login-name" class="w-full bg-slate-800 text-slate-100 rounded-xl px-4 py-3 text-sm mb-4 border border-slate-700 focus:outline-none focus:border-brand">
+        <option value="">— Selecciona tu nombre —</option>
+      </select>
+
+      <label class="block text-slate-400 text-xs mb-1 font-medium">DNI / CE</label>
+      <input id="login-dni" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12"
+        class="w-full bg-slate-800 text-slate-100 rounded-xl px-4 py-3 text-sm mb-1 border border-slate-700 focus:outline-none focus:border-brand"
+        placeholder="Ej: 72606327" />
+      <div id="login-error" class="text-red-400 text-xs mb-4 hidden">DNI incorrecto. Intenta de nuevo.</div>
+
+      <button id="login-btn" onclick="handleLogin()"
+        class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl text-sm transition-colors">
+        Ingresar
+      </button>
+    </div>
+
+    <div id="data-source-indicator" class="text-center text-slate-600 text-xs mt-4"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  TECH SCAN VIEW                                              -->
+<!-- ============================================================ -->
+<div id="view-scan" class="view min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="flex items-center justify-between px-4 py-4 bg-slate-900 border-b border-slate-800">
+    <div>
+      <div class="text-brand font-black text-lg leading-none">MTO</div>
+      <div class="text-slate-400 text-xs">Mantenimiento | Planta</div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="scan-user-name" class="text-slate-300 text-sm"></span>
+      <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center">
+    <div class="bg-slate-900 rounded-2xl p-8 border border-slate-800 w-full max-w-sm shadow-xl">
+      <div class="text-brand mb-4">
+        <i data-lucide="scan-line" class="w-14 h-14 mx-auto"></i>
+      </div>
+      <h2 class="text-slate-100 font-bold text-xl mb-2">Escanear Equipo</h2>
+      <p class="text-slate-400 text-sm mb-6">Fotografía el código QR del equipo para ver sus detalles</p>
+
+      <!-- Hidden file input -->
+      <input type="file" id="qr-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleQrFile(event)" />
+
+      <button onclick="document.getElementById('qr-file-input').click()"
+        class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-colors">
+        <i data-lucide="camera" class="w-5 h-5"></i>
+        Abrir Cámara
+      </button>
+
+      <div id="scan-error" class="mt-4 text-red-400 text-sm hidden">
+        No se pudo leer el QR. Asegúrate de enfocar bien el código.
+      </div>
+      <div id="scan-loading" class="mt-4 text-slate-400 text-sm hidden flex items-center justify-center gap-2">
+        <svg class="spinner w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+        Procesando imagen...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  MACHINE DETAIL VIEW                                         -->
+<!-- ============================================================ -->
+<div id="view-detail" class="view min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="flex items-center gap-3 px-4 py-4 bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+    <button id="detail-back-btn" onclick="goBack()" class="text-slate-400 hover:text-slate-200 p-1">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="flex-1 min-w-0">
+      <div class="text-brand font-black text-sm leading-none">MTO</div>
+      <div class="text-slate-200 font-semibold text-sm truncate" id="detail-header-name">—</div>
+    </div>
+    <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+      <i data-lucide="log-out" class="w-4 h-4"></i>
+    </button>
+  </header>
+
+  <!-- Machine Info -->
+  <div class="px-4 py-5 space-y-5 max-w-2xl mx-auto w-full">
+
+    <!-- Badges -->
+    <div class="flex gap-2 flex-wrap">
+      <span id="detail-sap-badge" class="bg-brand/20 text-brand text-xs font-bold px-3 py-1 rounded-full border border-brand/30"></span>
+      <span id="detail-area-badge" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1 rounded-full border border-slate-700"></span>
+    </div>
+
+    <!-- Name & Brand -->
+    <div>
+      <h1 id="detail-name" class="text-2xl font-black text-slate-100 leading-tight"></h1>
+      <p id="detail-brand-model" class="text-slate-400 text-sm mt-1"></p>
+    </div>
+
+    <!-- Documents -->
+    <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+      <h3 class="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-3">Documentación</h3>
+      <div class="space-y-2">
+        <a id="btn-manual-op" href="#" target="_blank" rel="noopener"
+          class="flex items-center gap-3 w-full bg-slate-800 hover:bg-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 transition-colors">
+          <i data-lucide="book-open" class="w-5 h-5 text-brand flex-shrink-0"></i>
+          <span>Manual de Operación</span>
+          <i data-lucide="external-link" class="w-4 h-4 text-slate-500 ml-auto"></i>
+        </a>
+        <a id="btn-manual-despiece" href="#" target="_blank" rel="noopener"
+          class="flex items-center gap-3 w-full bg-slate-800 hover:bg-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 transition-colors">
+          <i data-lucide="wrench" class="w-5 h-5 text-brand flex-shrink-0"></i>
+          <span>Manual de Despiece</span>
+          <i data-lucide="external-link" class="w-4 h-4 text-slate-500 ml-auto"></i>
+        </a>
+        <a id="btn-planos" href="#" target="_blank" rel="noopener"
+          class="flex items-center gap-3 w-full bg-slate-800 hover:bg-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 transition-colors">
+          <i data-lucide="file-diagram" class="w-5 h-5 text-brand flex-shrink-0"></i>
+          <span>Planos Eléctricos</span>
+          <i data-lucide="external-link" class="w-4 h-4 text-slate-500 ml-auto"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Tabs: Consumibles / Lubricación -->
+    <div>
+      <div class="flex gap-2 mb-3">
+        <button id="tab-consumables-btn" onclick="switchTab('consumables')"
+          class="pill-btn active flex-1 py-2 rounded-xl text-sm font-semibold bg-brand text-white border border-brand">
+          Consumibles
+        </button>
+        <button id="tab-lubrication-btn" onclick="switchTab('lubrication')"
+          class="pill-btn flex-1 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+          Lubricación
+        </button>
+      </div>
+
+      <!-- Consumables Tab -->
+      <div id="tab-consumables" class="space-y-2">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Lubrication Tab -->
+      <div id="tab-lubrication" class="space-y-2 hidden">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Print QR (admin only) -->
+    <div id="detail-qr-section" class="hidden pb-8">
+      <button onclick="printSingleQr(currentMachine)"
+        class="w-full border border-brand text-brand hover:bg-brand hover:text-white font-semibold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+        <i data-lucide="printer" class="w-4 h-4"></i>
+        Imprimir Rótulo QR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ADMIN LIST VIEW                                             -->
+<!-- ============================================================ -->
+<div id="view-admin" class="view min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="px-4 pt-5 pb-3 bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <div class="text-brand font-black text-xl leading-none">MTO</div>
+        <div class="text-slate-400 text-xs">Mantenimiento | Planta</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openPrintAll()"
+          class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl flex items-center gap-1 border border-slate-700">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> QR Todos
+        </button>
+        <button onclick="handleLogout()" class="text-slate-500 hover:text-slate-300 p-1">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="relative mb-3">
+      <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input id="admin-search" type="text" placeholder="Buscar equipo..." oninput="filterMachines()"
+        class="w-full bg-slate-800 text-slate-100 rounded-xl pl-9 pr-4 py-2.5 text-sm border border-slate-700 focus:outline-none focus:border-brand" />
+    </div>
+
+    <!-- Area filters -->
+    <div id="area-filters" class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <!-- filled by JS -->
+    </div>
+  </header>
+
+  <!-- Machine grid -->
+  <div id="admin-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto w-full">
+    <!-- filled by JS -->
+  </div>
+
+  <div id="admin-empty" class="hidden text-center text-slate-500 py-16 text-sm">
+    No se encontraron equipos.
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  PRINT AREA (hidden, used for print)                        -->
+<!-- ============================================================ -->
+<div id="print-area" class="hidden p-4 text-center">
+  <!-- filled by JS before print -->
+</div>
+
+<!-- ============================================================ -->
+<!--  PRINT PREVIEW MODAL                                        -->
+<!-- ============================================================ -->
+<div id="print-modal" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex flex-col">
+  <div class="flex items-center justify-between px-4 py-4 bg-slate-900 border-b border-slate-800">
+    <h2 class="text-slate-200 font-semibold text-sm">Rótulos QR para imprimir</h2>
+    <div class="flex gap-2">
+      <button onclick="executePrint()"
+        class="bg-brand text-white text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1">
+        <i data-lucide="printer" class="w-4 h-4"></i> Imprimir
+      </button>
+      <button onclick="document.getElementById('print-modal').classList.add('hidden')"
+        class="text-slate-400 hover:text-white p-2">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+  <div id="print-preview-content" class="flex-1 overflow-y-auto p-4">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  JAVASCRIPT                                                   -->
+<!-- ============================================================ -->
+<script>
+// ----------------------------------------------------------------
+// CONFIG — Fill these after creating Power Automate and hosting
+// ----------------------------------------------------------------
+const CONFIG = {
+  POWER_AUTOMATE_URL: 'https://defaultc70c0e9f2dc54c16ad4d602c3516b2.9a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/03b429f3a2834b3d8e905e6b85f5f463/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=2iTBiXGGlo4VthhgmjO9B3D2W49pFqgjZKdzhgAXIOs',
+  APP_URL: 'https://gabrielgar21.github.io/mantenimiento-qr/',
+  FETCH_TIMEOUT_MS: 8000
+};
+
+// ----------------------------------------------------------------
+// FALLBACK DATA — All users (for offline / fallback mode)
+// ----------------------------------------------------------------
+const FALLBACK_USERS = [
+  { name: 'Garcia Iparraguirre Gabriel Enrique', dni: '72606327', isAdmin: true },
+  { name: 'Catunta Conza Yaqui', dni: '48177444', isAdmin: true },
+  { name: 'Marcos Hernandez Juan Manuel', dni: '41429350', isAdmin: true },
+  { name: 'Ricce Aliano Jertha Eugenia', dni: '48181696', isAdmin: true },
+  { name: 'Adanaque Juarez José Armando', dni: '75651825', isAdmin: false },
+  { name: 'Chavez Aburto Luis Alexander', dni: '70138160', isAdmin: false },
+  { name: 'Gómez Sinche Edgar', dni: '70643051', isAdmin: false },
+  { name: 'Herrera Cotrina Jhon Antony', dni: '70166287', isAdmin: false },
+  { name: 'Pachas Carrión Osthin Alexander', dni: '73019474', isAdmin: false },
+  { name: 'Quispe Chavez Gerson Alexis', dni: '74660142', isAdmin: false },
+  { name: 'Quispe Roman Melquiades', dni: '10256368', isAdmin: false },
+  { name: 'Quispe Salas Jorge Luis', dni: '41403165', isAdmin: false },
+  { name: 'Rodriguez Silva Eduardo', dni: '72855488', isAdmin: false },
+  { name: 'Soto Juipa Percy Anderson', dni: '71631711', isAdmin: false },
+  { name: 'Vila Zanabria Christian Rene', dni: '46053552', isAdmin: false },
+  { name: 'Medina Palma Angelo', dni: '46053553', isAdmin: false },
+  { name: 'Ureta Chávez Jordy Adrián', dni: '001409580', isAdmin: false }
+];
+
+// ----------------------------------------------------------------
+// FALLBACK MACHINES — 68 equipos (datos de Google Sheets originales)
+// Actualiza manualOp / manualDespiece / planos con tus links de SharePoint o Google Drive
+// ----------------------------------------------------------------
+const FALLBACK_MACHINES = [
+  { id:'EQ_1',  sap:'400006',  name:'PRODUCTOR DE HIELO',                        area:'PLANTA',  brand:'HOWE',         model:'101-RL',                  manualOp:'', manualDespiece:'', planos:'', consumables:[{desc:'Sello mecánico eje agitador',partNo:'HOW-SM-10',qty:'2 en almacén',notes:'Inspección mensual'},{desc:'Filtro de agua de entrada',partNo:'FLT-SED-20',qty:'5 en almacén',notes:'Cambio bimestral'}], lubrication:[{point:'Cojinete principal',lubricant:'Grasa Grado Alimenticio NSF H1',freq:'Quincenal',qty:'2 bombazos'}] },
+  { id:'EQ_2',  sap:'400218',  name:'CORTADORA VEMAG',                           area:'PLANTA',  brand:'VEMAG',        model:'TM 203',                  manualOp:'', manualDespiece:'', planos:'', consumables:[{desc:'Cuchilla circular dentada',partNo:'VEM-203-01',qty:'3 en almacén',notes:'Afilado quincenal'},{desc:'Banda de tracción dentada',partNo:'VEM-BT-42',qty:'1 en almacén',notes:'Revisar tensión'}], lubrication:[{point:'Caja de transmisión',lubricant:'Aceite Grado Alimenticio ISO VG 68',freq:'Mensual',qty:'2.5 Litros'},{point:'Guías lineales de avance',lubricant:'Grasa Sanitaria EP-2',freq:'Semanal',qty:'3 aplicaciones'}] },
+  { id:'EQ_3',  sap:'400050',  name:'PELADORA MAREL',                            area:'ACONDICIONADO', brand:'MAREL',  model:'2800 BL',                 manualOp:'', manualDespiece:'', planos:'', consumables:[{desc:'Rodillo pelador estriado',partNo:'MAR-RD-280',qty:'Bajo stock (0)',notes:'Requiere pedido urgente'},{desc:'Correa de arrastre',partNo:'V-BELT-A36',qty:'2 en almacén',notes:'Estado óptimo'}], lubrication:[{point:'Rodamientos de tambor',lubricant:'Grasa Litio Compleja EP-2',freq:'Semanal',qty:'1 bombazo por rodamiento'},{point:'Cadena de tracción',lubricant:'Aceite SAE 90',freq:'Semanal',qty:'Brocha / goteo'}] },
+  { id:'EQ_4',  sap:'400214',  name:'ENFRIADOR INTENSIVO - FRIGOIMPIANTI 2',     area:'PLANTA',  brand:'FRIGOIMPIANTI', model:'K3',                     manualOp:'', manualDespiece:'', planos:'', consumables:[{desc:'Empaque de puerta frigorífica',partNo:'EMP-FRIG-CR2',qty:'1 rollo (15m)',notes:'Revisar hermeticidad'}], lubrication:[{point:'Ventiladores de evaporador',lubricant:'Grasa Baja Temperatura (-30°C)',freq:'Mensual',qty:'2 bombazos'}] },
+  { id:'EQ_5',  sap:'400215',  name:'GLASEADOR',                                 area:'PLANTA',  brand:'-',            model:'-',                       manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[{point:'Eje motriz de malla',lubricant:'Grasa H1 Atóxica',freq:'Semanal',qty:'2 bombazos'}] },
+  { id:'EQ_6',  sap:'400156',  name:'ENFRIADOR INTENSIVO - FRIGOIMPIANTI 1',     area:'PLANTA',  brand:'FRIGOIMPIANTI', model:'K3',                     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[{point:'Ventiladores de evaporador',lubricant:'Grasa Baja Temperatura (-30°C)',freq:'Mensual',qty:'2 bombazos'}] },
+  { id:'EQ_7',  sap:'400191',  name:'HORNOS CONVENCIONALES',                     area:'COCCION Y AHUMADO', brand:'-', model:'-',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[{point:'Bisagras y cerrojos',lubricant:'Grasa Alta Temperatura (+200°C)',freq:'Quincenal',qty:'Aplicación directa'}] },
+  { id:'EQ_8',  sap:'400028',  name:'HORNO 1 - COCCIÓN (CITALSA)',               area:'COCCION Y AHUMADO', brand:'CITALSA', model:'HCR2',               manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_9',  sap:'400029',  name:'HORNO 2 - COCCION (CITALSA)',               area:'COCCION Y AHUMADO', brand:'CITALSA', model:'HCR2',               manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_10', sap:'-',       name:'HORNO 3 - EMERSON NUEVO',                  area:'COCCION Y AHUMADO', brand:'EMERSON', model:'CA30A',              manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_11', sap:'400027',  name:'HORNO 4 - HUMO NATURAL (MULTIMAT)',         area:'COCCION Y AHUMADO', brand:'MULTIMAT', model:'MC3000/2',          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_12', sap:'400030',  name:'HORNO 5 - HUMO LIQUIDO (CITALSA)',          area:'COCCION Y AHUMADO', brand:'CITALSA', model:'R200',               manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_13', sap:'400217',  name:'HORNO 6 - HUMO LIQUIDO - EMERSON',          area:'COCCION Y AHUMADO', brand:'EMERSON', model:'CA30A',              manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_14', sap:'400044',  name:'TERMOFORMADORA - MULTIVAC',                 area:'CORTE Y EMPAQUE',   brand:'MULTIMAT', model:'R126',              manualOp:'https://drive.google.com/file/d/1d3-Smel1PgkvOAKtOdjyEfUsY7CljUuY/view', manualDespiece:'https://drive.google.com/file/d/1tyEGGRItUux_4mBqQdVNmlFcfpD7LWwu/view', planos:'https://drive.google.com/file/d/1luPug1prsd3WF7wmI9hgN5apAOd4F3zS/view', consumables:[], lubrication:[] },
+  { id:'EQ_15', sap:'400045',  name:'CHILLER MULTIVAC',                          area:'CORTE Y EMPAQUE',   brand:'SMC',   model:'HRS024-AN-20',         manualOp:'https://drive.google.com/file/d/1gSmSXcPD1Bt0zMaO5ro9ptPJP7YBKXy1/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_16', sap:'-',       name:'CODIFICADOR VIDEOJET 1 - MULTIVAC',         area:'CORTE Y EMPAQUE',   brand:'VIDEOJET', model:'1280',              manualOp:'https://drive.google.com/file/d/1JsLB9o_iARZUhiea12BVfQ9M24wysIvN/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_17', sap:'400216',  name:'CODIFICADOR VIDEOJET 2 - MULTIVAC',         area:'CORTE Y EMPAQUE',   brand:'VIDEOJET', model:'1280',              manualOp:'https://drive.google.com/file/d/1JsLB9o_iARZUhiea12BVfQ9M24wysIvN/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_18', sap:'400158',  name:'DETECTOR DE METALES (MULTIVAC)',             area:'CORTE Y EMPAQUE',   brand:'MULTIVAC', model:'I 310',             manualOp:'https://drive.google.com/file/d/1C23Unw6GiUhOX6x8p61Iku9YW0oqhMVK/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_19', sap:'-',       name:'BOMBA DE VACÍO 1 - MULTIVAC',               area:'CORTE Y EMPAQUE',   brand:'BUSCH',  model:'S/M',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_20', sap:'-',       name:'BOMBA DE VACÍO 2 - MULTIVAC',               area:'CORTE Y EMPAQUE',   brand:'BUSCH',  model:'S/M',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_21', sap:'400042',  name:'TERMOFORMADORA - ULMA',                     area:'CORTE Y EMPAQUE',   brand:'ULMA',  model:'TFS 300',              manualOp:'https://drive.google.com/file/d/1lQyoE8LmS94W-tHln74Nrqy8vevFt7Ad/view', manualDespiece:'https://drive.google.com/file/d/1GZLoLBend9gdJQoUD3eLK88x3oz-JgKr/view', planos:'https://drive.google.com/file/d/1brQ3zqLKsBNY5SIzb-ms2Ny8_oJGa7tj/view', consumables:[], lubrication:[] },
+  { id:'EQ_22', sap:'400043',  name:'CHILLER ULMA',                              area:'CORTE Y EMPAQUE',   brand:'SMC',   model:'HRS024-AF-20',         manualOp:'https://drive.google.com/file/d/1gSmSXcPD1Bt0zMaO5ro9ptPJP7YBKXy1/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_23', sap:'400151',  name:'CODIFICADOR LINX 1 - ULMA',                 area:'CORTE Y EMPAQUE',   brand:'LINX',  model:'8940 IP65',            manualOp:'https://drive.google.com/file/d/1r3PvVD1pttUIGdiHyjbtyXKlpk3qBg31/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_24', sap:'400136',  name:'DETECTOR DE METALES (ULMA)',                 area:'CORTE Y EMPAQUE',   brand:'MESUTRONIC', model:'MESUTRON L',      manualOp:'https://drive.google.com/file/d/1qhOnlLDDYuQ4UtzoZ5DaGatSzBBIu6Uy/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_25', sap:'400157',  name:'APLICADOR DE ETIQUETAS TECMAES - TM400',    area:'CORTE Y EMPAQUE',   brand:'TECMAES', model:'AP400ASE-XY-EI/IN NR', manualOp:'https://drive.google.com/file/d/1MhS2Wn3Y_wdWMPeS-HtCHl6AUsGZ69bp/view', manualDespiece:'https://drive.google.com/file/d/1MhS2Wn3Y_wdWMPeS-HtCHl6AUsGZ69bp/view', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_26', sap:'-',       name:'BOMBA DE VACÍO 1 - ULMA',                   area:'CORTE Y EMPAQUE',   brand:'BUSCH',  model:'S/M',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_27', sap:'400046',  name:'CORTADORA - TREIF',                         area:'CORTE Y EMPAQUE',   brand:'TREIF',  model:'DIVIDER 440',          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_28', sap:'400175',  name:'SELLADORA TÉRMICA 420 NR N°1',              area:'CORTE Y EMPAQUE',   brand:'TECMAES', model:'SMART SEALER 420 NR', manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_29', sap:'400162',  name:'SELLADORA TÉRMICA 420 NR N°2',              area:'CORTE Y EMPAQUE',   brand:'TECMAES', model:'SMART SEALER 420 NR', manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_30', sap:'400013',  name:'GUILLOTINA MAGURIT',                        area:'CORTE Y EMPAQUE',   brand:'MAGURIT', model:'FROMAT-054',          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_31', sap:'400011',  name:'MOLEDORA WOLFKING',                         area:'PLANTA',  brand:'WOLFKING', model:'C250-UNI',                     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_32', sap:'400153',  name:'ELEVADOR DE COCHES 2 - WOLFKING',           area:'PLANTA',  brand:'-',       model:'-',                            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_33', sap:'400010',  name:'CUTTER LASKA',                              area:'PLANTA',  brand:'LASKA',   model:'KR 200-2',                     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_34', sap:'-',       name:'EMULSIFICADOR SEYDELMANN',                  area:'PLANTA',  brand:'SEYDELMANN', model:'KK 144 C',                  manualOp:'https://drive.google.com/file/d/1DO2uST3Lt305crOn2yssKWZri8u8Vo95/view', manualDespiece:'https://drive.google.com/file/d/18Rg4I08Ppk403c35vt_BWdzPlbNvdtnB/view', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_35', sap:'400014',  name:'MEZCLADORA DE CHORIZOS',                    area:'PLANTA',  brand:'-',       model:'-',                            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_36', sap:'400018',  name:'ELEVADOR DE COCHES 1 - MEZCLADORA C.',      area:'PLANTA',  brand:'CITALSA', model:'EC250',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_37', sap:'400219',  name:'EMBUTIDORA RISCO',                          area:'PLANTA',  brand:'RISCO',   model:'RS305',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_38', sap:'400019',  name:'CLIPEADORA POLYCLIP (RISCO)',                area:'PLANTA',  brand:'POLYCLIP', model:'FCA 80',                     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_39', sap:'400137',  name:'CODIFICADOR VIDEOJET 1520 (RISCO)',          area:'PLANTA',  brand:'VIDEOJET', model:'1520',                        manualOp:'https://drive.google.com/file/d/1CNZOqknpr4_IB9r6legq3Bxtn91VO2dZ/view', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_40', sap:'-',       name:'ELEVADOR DE COCHES 4 - VEMAG',              area:'PLANTA',  brand:'CITALSA', model:'EC250',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_41', sap:'100846',  name:'EMBUTIDORA VEMAG HP10E',                    area:'PLANTA',  brand:'VEMAG',   model:'HP10E',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_42', sap:'-',       name:'RETORCEDOR - VEMAG',                        area:'PLANTA',  brand:'VEMAG',   model:'LPG208 Servo',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_43', sap:'-',       name:'COLGADOR - VEMAG',                          area:'PLANTA',  brand:'VEMAG',   model:'AH212',                        manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_44', sap:'400142',  name:'EMBUTIDORA FRANK A MATIC LK-0440',          area:'PLANTA',  brand:'MAREL',   model:'SSP',                          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_45', sap:'-',       name:'LINKER LK-0440',                            area:'PLANTA',  brand:'MAREL',   model:'LK0440',                       manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_46', sap:'-',       name:'CINTA TRANSPORTADORA VERTICAL MAREL',       area:'PLANTA',  brand:'MAREL',   model:'VC3030',                       manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_47', sap:'400154',  name:'ELEVADOR DE COCHES 3 - LK0440',             area:'PLANTA',  brand:'CITALSA', model:'EC250CD',                      manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_48', sap:'-',       name:'INASIL - COLADOR DE MASAS',                 area:'PLANTA',  brand:'INASIL',  model:'-',                            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_49', sap:'400041',  name:'EMPACADORA AL VACIO 02 - HENKOVAC',         area:'CORTE Y EMPAQUE',   brand:'HENKOVAC', model:'D1',               manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_50', sap:'400008',  name:'TUMBLER NOWICKI 1',                          area:'PLANTA',  brand:'NOWICKI', model:'MA-1000 PSCH',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_51', sap:'400155',  name:'TUMBLER NOWICKI 2',                          area:'PLANTA',  brand:'NOWICKI', model:'MA-1000 PSCH',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_52', sap:'400007',  name:'TUMBLER RUHLE',                              area:'PLANTA',  brand:'RUHLE',   model:'MPR 900 Turbo',                manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_53', sap:'400003',  name:'INYECTORA NOWICKI 21 AGUJAS',               area:'PLANTA',  brand:'NOWICKI', model:'MHM-21/84 MP',                 manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_54', sap:'400159',  name:'INYECTORA NOWICKI 39 AGUJAS',               area:'PLANTA',  brand:'NOWICKI', model:'MHM-39/156 MP',                manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_55', sap:'400009',  name:'MIXER - 2HP',                               area:'PLANTA',  brand:'-',       model:'-',                            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_56', sap:'400012',  name:'MOLEDORA ALEXANDER',                        area:'PLANTA',  brand:'ALEXANDER', model:'HEN130',                     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_57', sap:'400004',  name:'TUMBLER DORIT',                              area:'PLANTA',  brand:'DORIT',   model:'VV4-700',                      manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_58', sap:'400178',  name:'EQUIPO DE TERMOENCOGIDO',                   area:'PLANTA',  brand:'-',       model:'-',                            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_59', sap:'400109',  name:'EMPACADORA AL VACIO 01 - HENKOVAC',         area:'CORTE Y EMPAQUE',   brand:'HENKOVAC', model:'D1',               manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_60', sap:'400106',  name:'SIERRA CINTA - BUTCHER BOY 112"',           area:'CORTE Y EMPAQUE',   brand:'BOSS',   model:'-',                  manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_61', sap:'400105',  name:'SIERRA CINTA - SAGAS 116"',                 area:'CORTE Y EMPAQUE',   brand:'SAGAS',  model:'ST-305-SH',           manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_62', sap:'400077',  name:'DESCUERADORA MAJA',                         area:'CORTE Y EMPAQUE',   brand:'MAJA',   model:'ESB 4434',            manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_63', sap:'400078',  name:'DESCUERADORA TOWNSEND',                     area:'CORTE Y EMPAQUE',   brand:'TOWNSEND', model:'SK 11-312/355',     manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_64', sap:'400020',  name:'CALDERO 50 BHP',                            area:'PLANTA',  brand:'YORK FACTORY', model:'YF-3P-00078',             manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_65', sap:'400220',  name:'CALDERO 150 BHP',                           area:'PLANTA',  brand:'INTESA', model:'PHT-150-4-WB-CS-GLP',           manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_66', sap:'400025',  name:'SECADOR KAESER',                            area:'PLANTA',  brand:'KAESER', model:'TD51',                           manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_67', sap:'400024',  name:'COMPRESOR KAESER ASD40',                    area:'PLANTA',  brand:'KAESER', model:'ASD40',                          manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+  { id:'EQ_68', sap:'400051',  name:'COMPRESOR KAESER AIRTOWER 7.5C',            area:'PLANTA',  brand:'KAESER', model:'AIRTOWER 7.5C',                  manualOp:'', manualDespiece:'', planos:'', consumables:[], lubrication:[] },
+];
+
+// ----------------------------------------------------------------
+// STATE
+// ----------------------------------------------------------------
+let appData = { machines: [], users: [] };
+let currentUser = null;
+let currentMachine = null;
+let activeAreaFilter = 'TODAS';
+let usingFallback = false;
+let previousView = null;
+
+// ----------------------------------------------------------------
+// HELPERS
+// ----------------------------------------------------------------
+function normalize(str) {
+  return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function showBanner(msg) {
+  document.getElementById('error-banner-msg').textContent = msg;
+  document.getElementById('error-banner').classList.remove('hidden');
+}
+
+function setLoadingProgress(pct, msg) {
+  document.getElementById('loading-bar').style.width = pct + '%';
+  document.getElementById('loading-status').textContent = msg;
+}
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  lucide.createIcons();
+}
+
+// ----------------------------------------------------------------
+// DATA FETCHING
+// ----------------------------------------------------------------
+function mapSharePointMachine(item) {
+  // EsAdmin field in SharePoint returns boolean as "1"/"0" or true/false depending on flow
+  const boolVal = (v) => v === true || v === 1 || v === '1' || v === 'Yes' || v === 'Sí';
+  return {
+    id: 'SP_' + item.ID,
+    sap: item.CodigoSAP || '-',
+    name: item.Title || item.NombreEquipo || '',
+    area: (item.Area && item.Area.Value) ? item.Area.Value : (typeof item.Area === 'string' ? item.Area : 'PLANTA'),
+    brand: item.Marca || '-',
+    model: item.Modelo || '-',
+    manualOp: item.ManualOperacion || '',
+    manualDespiece: item.ManualDespiece || '',
+    planos: item.PlanosElectricos || '',
+    consumables: [],
+    lubrication: []
+  };
+}
+
+function mapSharePointUser(item) {
+  return {
+    name: item.Title || item.Nombre || '',
+    dni: String(item.DNI || '').padStart(8, '0'),
+    isAdmin: item.EsAdmin === true || item.EsAdmin === 1 || item.EsAdmin === '1' || item.EsAdmin === 'Sí' || item.EsAdmin === 'Yes'
+  };
+}
+
+async function fetchAppData() {
+  if (CONFIG.POWER_AUTOMATE_URL === 'TU_URL_POWER_AUTOMATE_AQUI') {
+    return null; // No URL configured, skip fetch
+  }
+  const controller = new AbortController();
+  const tid = setTimeout(() => controller.abort(), CONFIG.FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(CONFIG.POWER_AUTOMATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: controller.signal
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (e) {
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+// ----------------------------------------------------------------
+// INIT
+// ----------------------------------------------------------------
+async function init() {
+  setLoadingProgress(20, 'Cargando datos...');
+
+  // Try live data
+  let liveData = null;
+  try {
+    liveData = await fetchAppData();
+  } catch (e) {
+    showBanner('Sin conexión al servidor. Usando datos locales. (' + e.message + ')');
+  }
+
+  if (liveData && liveData.machines && liveData.users) {
+    appData.machines = liveData.machines.map(mapSharePointMachine);
+    appData.users = liveData.users.map(mapSharePointUser);
+    usingFallback = false;
+  } else {
+    appData.machines = FALLBACK_MACHINES;
+    appData.users = FALLBACK_USERS;
+    usingFallback = true;
+  }
+
+  setLoadingProgress(60, 'Configurando interfaz...');
+
+  // Restore session
+  try {
+    const saved = localStorage.getItem('mto_planta_user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+    }
+  } catch(e) {}
+
+  setLoadingProgress(90, 'Listo');
+
+  // Check URL params
+  const params = new URLSearchParams(window.location.search);
+  const sapParam = params.get('sap');
+  const idParam  = params.get('id');
+
+  setTimeout(() => {
+    document.getElementById('loading-screen').style.display = 'none';
+
+    if (!currentUser) {
+      buildLoginDropdown();
+      showView('view-login');
+      document.getElementById('data-source-indicator').textContent =
+        usingFallback ? '⚠ Modo sin conexión' : '✓ Datos actualizados';
+    } else {
+      afterLogin(sapParam, idParam);
+    }
+  }, 500);
+}
+
+// ----------------------------------------------------------------
+// LOGIN
+// ----------------------------------------------------------------
+function buildLoginDropdown() {
+  const sel = document.getElementById('login-name');
+  sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
+  const sorted = [...appData.users].sort((a, b) => a.name.localeCompare(b.name));
+  sorted.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u.name;
+    opt.textContent = u.name;
+    sel.appendChild(opt);
+  });
+}
+
+function handleLogin() {
+  const selectedName = document.getElementById('login-name').value.trim();
+  const dniInput = document.getElementById('login-dni').value.trim().padStart(8, '0');
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+
+  if (!selectedName) {
+    errEl.textContent = 'Por favor selecciona tu nombre.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const user = appData.users.find(u => normalize(u.name) === normalize(selectedName));
+  if (!user) {
+    errEl.textContent = 'Usuario no encontrado.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const storedDni = String(user.dni || '').padStart(8, '0');
+  if (dniInput !== storedDni) {
+    errEl.textContent = 'DNI incorrecto. Intenta de nuevo.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  currentUser = user;
+  try { localStorage.setItem('mto_planta_user', JSON.stringify(user)); } catch(e) {}
+  afterLogin(null, null);
+}
+
+function afterLogin(sapParam, idParam) {
+  if (currentUser.isAdmin) {
+    buildAdminView();
+    // Open detail directly if URL param
+    if (sapParam || idParam) {
+      const m = sapParam
+        ? appData.machines.find(m => m.sap === sapParam)
+        : appData.machines.find(m => m.id === idParam);
+      if (m) { openDetail(m, 'view-admin'); return; }
+    }
+    showView('view-admin');
+  } else {
+    document.getElementById('scan-user-name').textContent = currentUser.name.split(' ')[0];
+    // Open detail directly if URL param
+    if (sapParam || idParam) {
+      const m = sapParam
+        ? appData.machines.find(m => m.sap === sapParam)
+        : appData.machines.find(m => m.id === idParam);
+      if (m) { openDetail(m, 'view-scan'); return; }
+    }
+    showView('view-scan');
+  }
+}
+
+function handleLogout() {
+  currentUser = null;
+  currentMachine = null;
+  try { localStorage.removeItem('mto_planta_user'); } catch(e) {}
+  buildLoginDropdown();
+  showView('view-login');
+}
+
+// ----------------------------------------------------------------
+// QR SCAN
+// ----------------------------------------------------------------
+async function handleQrFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  document.getElementById('scan-error').classList.add('hidden');
+  document.getElementById('scan-loading').classList.remove('hidden');
+
+  try {
+    const scanner = new Html5Qrcode('qr-hidden-scanner');
+    const result = await scanner.scanFile(file, false);
+    document.getElementById('scan-loading').classList.add('hidden');
+    handleQrResult(result);
+  } catch (e) {
+    document.getElementById('scan-loading').classList.add('hidden');
+    document.getElementById('scan-error').classList.remove('hidden');
+  }
+  // Reset input so same file can be re-scanned
+  event.target.value = '';
+}
+
+function handleQrResult(text) {
+  // Extract sap or id from URL or plain text
+  let machine = null;
+  try {
+    const url = new URL(text);
+    const params = new URLSearchParams(url.search);
+    const sap = params.get('sap');
+    const id  = params.get('id');
+    machine = sap ? appData.machines.find(m => m.sap === sap)
+                  : id ? appData.machines.find(m => m.id === id) : null;
+  } catch {
+    // Plain SAP code
+    machine = appData.machines.find(m => m.sap === text.trim());
+  }
+
+  if (machine) {
+    openDetail(machine, 'view-scan');
+  } else {
+    document.getElementById('scan-error').classList.remove('hidden');
+    document.getElementById('scan-error').textContent = 'Equipo no encontrado. Código: ' + text;
+  }
+}
+
+// ----------------------------------------------------------------
+// MACHINE DETAIL
+// ----------------------------------------------------------------
+function openDetail(machine, fromView) {
+  currentMachine = machine;
+  previousView = fromView;
+
+  document.getElementById('detail-header-name').textContent = machine.name;
+  document.getElementById('detail-name').textContent = machine.name;
+  document.getElementById('detail-sap-badge').textContent = 'SAP ' + (machine.sap !== '-' ? machine.sap : 'S/N');
+  document.getElementById('detail-area-badge').textContent = machine.area;
+  document.getElementById('detail-brand-model').textContent =
+    [machine.brand, machine.model].filter(v => v && v !== '-').join(' · ');
+
+  // Document buttons
+  setDocButton('btn-manual-op',      machine.manualOp,      'Manual de Operación');
+  setDocButton('btn-manual-despiece', machine.manualDespiece, 'Manual de Despiece');
+  setDocButton('btn-planos',         machine.planos,         'Planos Eléctricos');
+
+  // Admin print button
+  document.getElementById('detail-qr-section').classList.toggle('hidden', !currentUser.isAdmin);
+
+  // Tabs
+  renderConsumables(machine.consumables);
+  renderLubrication(machine.lubrication);
+  switchTab('consumables');
+
+  showView('view-detail');
+}
+
+function setDocButton(btnId, url, label) {
+  const btn = document.getElementById(btnId);
+  if (url && url.trim() !== '') {
+    btn.href = url;
+    btn.classList.remove('opacity-40', 'pointer-events-none');
+  } else {
+    btn.href = '#';
+    btn.classList.add('opacity-40', 'pointer-events-none');
+  }
+}
+
+function goBack() {
+  if (previousView === 'view-admin') {
+    showView('view-admin');
+  } else {
+    showView('view-scan');
+  }
+}
+
+function switchTab(tab) {
+  const isConsumables = tab === 'consumables';
+  document.getElementById('tab-consumables').classList.toggle('hidden', !isConsumables);
+  document.getElementById('tab-lubrication').classList.toggle('hidden', isConsumables);
+  document.getElementById('tab-consumables-btn').classList.toggle('active', isConsumables);
+  document.getElementById('tab-lubrication-btn').classList.toggle('active', !isConsumables);
+  document.getElementById('tab-consumables-btn').classList.toggle('bg-slate-800', !isConsumables);
+  document.getElementById('tab-consumables-btn').classList.toggle('text-slate-300', !isConsumables);
+  document.getElementById('tab-lubrication-btn').classList.toggle('bg-slate-800', isConsumables);
+  document.getElementById('tab-lubrication-btn').classList.toggle('text-slate-300', isConsumables);
+}
+
+function renderConsumables(items) {
+  const container = document.getElementById('tab-consumables');
+  if (!items || items.length === 0) {
+    container.innerHTML = '<p class="text-slate-500 text-sm text-center py-6">Sin consumibles registrados.</p>';
+    return;
+  }
+  container.innerHTML = items.map(c => `
+    <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+      <div class="font-semibold text-slate-200 text-sm">${c.desc || ''}</div>
+      <div class="flex gap-4 mt-2 text-xs text-slate-400 flex-wrap">
+        ${c.partNo ? `<span class="bg-slate-800 px-2 py-0.5 rounded-full">${c.partNo}</span>` : ''}
+        ${c.qty    ? `<span>📦 ${c.qty}</span>` : ''}
+        ${c.notes  ? `<span class="text-slate-500 italic">— ${c.notes}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLubrication(items) {
+  const container = document.getElementById('tab-lubrication');
+  if (!items || items.length === 0) {
+    container.innerHTML = '<p class="text-slate-500 text-sm text-center py-6">Sin puntos de lubricación registrados.</p>';
+    return;
+  }
+  container.innerHTML = items.map(l => `
+    <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+      <div class="font-semibold text-slate-200 text-sm">${l.point || ''}</div>
+      <div class="mt-2 text-xs text-slate-400 space-y-1">
+        <div>🧴 ${l.lubricant || ''}</div>
+        <div>📅 ${l.freq || ''} &nbsp;·&nbsp; ${l.qty || ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ----------------------------------------------------------------
+// ADMIN VIEW
+// ----------------------------------------------------------------
+function buildAdminView() {
+  // Build area filter pills
+  const areas = ['TODAS', ...new Set(appData.machines.map(m => m.area).filter(Boolean))].sort();
+  const filtersEl = document.getElementById('area-filters');
+  filtersEl.innerHTML = areas.map(area => `
+    <button onclick="setAreaFilter('${area}')" id="filter-${area.replace(/ /g,'_')}"
+      class="pill-btn flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 ${area === 'TODAS' ? 'active' : ''}">
+      ${area}
+    </button>
+  `).join('');
+  renderAdminGrid(appData.machines);
+}
+
+function setAreaFilter(area) {
+  activeAreaFilter = area;
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('filter-' + area.replace(/ /g,'_'));
+  if (btn) btn.classList.add('active');
+  filterMachines();
+}
+
+function filterMachines() {
+  const q = normalize(document.getElementById('admin-search').value);
+  let filtered = appData.machines.filter(m => {
+    const matchArea = activeAreaFilter === 'TODAS' || m.area === activeAreaFilter;
+    const matchSearch = !q || normalize(m.name).includes(q) || normalize(m.sap).includes(q) || normalize(m.brand).includes(q);
+    return matchArea && matchSearch;
+  });
+  renderAdminGrid(filtered);
+}
+
+function renderAdminGrid(machines) {
+  const grid = document.getElementById('admin-grid');
+  const empty = document.getElementById('admin-empty');
+  if (machines.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  grid.innerHTML = machines.map(m => {
+    const hasManual = m.manualOp || m.manualDespiece || m.planos;
+    return `
+    <div onclick="openDetail(appData.machines.find(x=>x.id==='${m.id}'), 'view-admin')"
+      class="bg-slate-900 rounded-2xl p-4 border border-slate-800 hover:border-brand/50 cursor-pointer transition-all active:scale-95">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-slate-100 font-bold text-sm leading-tight">${m.name}</div>
+          <div class="text-slate-500 text-xs mt-1">${m.brand !== '-' ? m.brand : ''} ${m.model !== '-' ? m.model : ''}</div>
+        </div>
+        <span class="flex-shrink-0 text-xs font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full whitespace-nowrap">
+          ${m.sap !== '-' ? m.sap : 'S/N'}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 mt-3">
+        <span class="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">${m.area}</span>
+        ${hasManual ? '<span class="text-xs text-green-400">📄 Docs</span>' : '<span class="text-xs text-slate-600">Sin docs</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ----------------------------------------------------------------
+// QR PRINT
+// ----------------------------------------------------------------
+function buildQrUrl(machine) {
+  const base = CONFIG.APP_URL !== 'TU_URL_DE_APP_AQUI' ? CONFIG.APP_URL : window.location.href.split('?')[0];
+  return base + '?sap=' + machine.sap;
+}
+
+function generateQrCardHtml(machine, containerId) {
+  return `
+    <div class="qr-card">
+      <div class="header-label">Conoce a tu Equipo</div>
+      <div id="${containerId}" style="width:120px;height:120px;"></div>
+      <div class="eq-name">${machine.name}</div>
+      ${machine.sap !== '-' ? `<div class="eq-sap">SAP: ${machine.sap}</div>` : ''}
+    </div>`;
+}
+
+function printSingleQr(machine) {
+  const previewEl = document.getElementById('print-preview-content');
+  const id = 'qr-' + machine.id;
+  previewEl.innerHTML = generateQrCardHtml(machine, id);
+  document.getElementById('print-modal').classList.remove('hidden');
+  setTimeout(() => {
+    new QRCode(document.getElementById(id), {
+      text: buildQrUrl(machine),
+      width: 120, height: 120,
+      colorDark: '#0f172a', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }, 100);
+}
+
+function openPrintAll() {
+  const previewEl = document.getElementById('print-preview-content');
+  previewEl.innerHTML = '<div class="flex flex-wrap justify-center">' +
+    appData.machines.map((m, i) => generateQrCardHtml(m, 'qr-all-' + i)).join('') +
+    '</div>';
+  document.getElementById('print-modal').classList.remove('hidden');
+  setTimeout(() => {
+    appData.machines.forEach((m, i) => {
+      const el = document.getElementById('qr-all-' + i);
+      if (el) {
+        new QRCode(el, {
+          text: buildQrUrl(m),
+          width: 120, height: 120,
+          colorDark: '#0f172a', colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    });
+  }, 300);
+}
+
+function executePrint() {
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = document.getElementById('print-preview-content').innerHTML;
+  printArea.classList.remove('hidden');
+  window.print();
+  printArea.classList.add('hidden');
+  printArea.innerHTML = '';
+}
+
+// ----------------------------------------------------------------
+// BOOT
+// ----------------------------------------------------------------
+// Hidden div for html5-qrcode (required)
+document.body.insertAdjacentHTML('beforeend', '<div id="qr-hidden-scanner" class="hidden"></div>');
+
+window.addEventListener('load', () => {
+  lucide.createIcons();
+  init();
+});
+</script>
+</body>
+</html>
