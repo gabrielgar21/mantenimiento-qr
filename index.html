@@ -23,7 +23,7 @@
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body { background-color: #020617; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active { display: flex; flex-direction: column; }
     .pill-btn.active { background-color: #E30613; color: white; }
     .pill-btn { transition: all 0.2s; }
     #qr-scanner-modal { display: none; }
@@ -61,8 +61,8 @@
 <!--  LOADING SCREEN                                               -->
 <!-- ============================================================ -->
 <div id="loading-screen" class="fixed inset-0 bg-slate-950 flex flex-col items-center justify-center z-40">
-  <div class="text-brand text-4xl font-black tracking-tight mb-1">MTO</div>
-  <div class="text-slate-400 text-sm mb-8">Mantenimiento | Planta</div>
+  <div class="text-brand text-3xl sm:text-4xl font-black tracking-tight mb-1">MANTENIMIENTO</div>
+  <div class="text-slate-400 text-sm mb-8">Planta | Conoce a tu Equipo</div>
   <div class="w-48 bg-slate-800 rounded-full h-1.5 overflow-hidden">
     <div id="loading-bar" class="bg-brand h-full rounded-full transition-all duration-500" style="width:10%"></div>
   </div>
@@ -76,8 +76,8 @@
   <div class="w-full max-w-sm">
     <!-- Logo -->
     <div class="text-center mb-8">
-      <div class="text-brand text-5xl font-black tracking-tight">MTO</div>
-      <div class="text-slate-300 text-base font-semibold mt-1">Mantenimiento | Planta</div>
+      <div class="text-brand text-3xl sm:text-4xl font-black tracking-tight">MANTENIMIENTO</div>
+      <div class="text-slate-300 text-base font-semibold mt-1">Planta</div>
       <div class="text-slate-500 text-xs mt-1">Conoce a tu Equipo</div>
     </div>
 
@@ -90,8 +90,8 @@
         <option value="">— Selecciona tu nombre —</option>
       </select>
 
-      <label class="block text-slate-400 text-xs mb-1 font-medium">DNI (8 dígitos)</label>
-      <input id="login-dni" type="number" inputmode="numeric" maxlength="8"
+      <label class="block text-slate-400 text-xs mb-1 font-medium">DNI / CE</label>
+      <input id="login-dni" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12"
         class="w-full bg-slate-800 text-slate-100 rounded-xl px-4 py-3 text-sm mb-1 border border-slate-700 focus:outline-none focus:border-brand"
         placeholder="Ej: 72606327" />
       <div id="login-error" class="text-red-400 text-xs mb-4 hidden">DNI incorrecto. Intenta de nuevo.</div>
@@ -331,7 +331,7 @@
 // ----------------------------------------------------------------
 const CONFIG = {
   POWER_AUTOMATE_URL: 'https://defaultc70c0e9f2dc54c16ad4d602c3516b2.9a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/03b429f3a2834b3d8e905e6b85f5f463/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=2iTBiXGGlo4VthhgmjO9B3D2W49pFqgjZKdzhgAXIOs',
-  APP_URL: 'https://gabrielgar21.github.io/mantenimiento-qr/',  // e.g. https://tuusuario.github.io/mantenimiento-qr/
+  APP_URL: 'https://gabrielgar21.github.io/mantenimiento-qr/',
   FETCH_TIMEOUT_MS: 8000
 };
 
@@ -343,9 +343,19 @@ const FALLBACK_USERS = [
   { name: 'Catunta Conza Yaqui', dni: '48177444', isAdmin: true },
   { name: 'Marcos Hernandez Juan Manuel', dni: '41429350', isAdmin: true },
   { name: 'Ricce Aliano Jertha Eugenia', dni: '48181696', isAdmin: true },
-  // --- Técnicos (EsAdmin = No) — Rellena con los 14 técnicos restantes ---
-  // Ejemplo: { name: 'Lopez Ramirez Carlos', dni: '12345678', isAdmin: false },
-  // INSTRUCCIÓN: Copia los nombres y DNIs de tu Lista "Usuarios" en SharePoint aquí.
+  { name: 'Adanaque Juarez José Armando', dni: '75651825', isAdmin: false },
+  { name: 'Chavez Aburto Luis Alexander', dni: '70138160', isAdmin: false },
+  { name: 'Gómez Sinche Edgar', dni: '70643051', isAdmin: false },
+  { name: 'Herrera Cotrina Jhon Antony', dni: '70166287', isAdmin: false },
+  { name: 'Pachas Carrión Osthin Alexander', dni: '73019474', isAdmin: false },
+  { name: 'Quispe Chavez Gerson Alexis', dni: '74660142', isAdmin: false },
+  { name: 'Quispe Roman Melquiades', dni: '10256368', isAdmin: false },
+  { name: 'Quispe Salas Jorge Luis', dni: '41403165', isAdmin: false },
+  { name: 'Rodriguez Silva Eduardo', dni: '72855488', isAdmin: false },
+  { name: 'Soto Juipa Percy Anderson', dni: '71631711', isAdmin: false },
+  { name: 'Vila Zanabria Christian Rene', dni: '46053552', isAdmin: false },
+  { name: 'Medina Palma Angelo', dni: '46053553', isAdmin: false },
+  { name: 'Ureta Chávez Jordy Adrián', dni: '001409580', isAdmin: false }
 ];
 
 // ----------------------------------------------------------------
