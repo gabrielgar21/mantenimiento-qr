@@ -115,7 +115,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .view, #loading-screen, #error-banner, #toast, #print-modal, #image-lightbox {
+      .view, .view.active, #loading-screen, #error-banner, #toast, #print-modal, #image-lightbox {
         display: none !important;
       }
       #print-area {
@@ -709,7 +709,7 @@
         <div class="flex items-center gap-2">
           <button onclick="refreshLiveData()" title="Actualizar desde SharePoint"
             class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl flex items-center gap-1.5 border border-slate-200 transition-colors">
-            <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span id="refresh-icon-wrap" class="inline-flex"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
             <span class="hidden sm:inline">Actualizar</span>
           </button>
           <button id="btn-print-catalog-qr" onclick="openPrintFiltered()"
@@ -929,6 +929,12 @@ function renderLubShapeSvg(shape, colorKey, size = 34) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="flex-shrink-0"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/></svg>`;
   }
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="flex-shrink-0"><rect x="4" y="4" width="32" height="32" rx="6" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/></svg>`;
+}
+
+function renderLubVisual(lub, size = 46) {
+  if (!lub) return '';
+  const src = `lubricantes/${encodeURIComponent(lub.code)}.png`;
+  return `<img src="${src}" alt="${escapeHtml(lub.visual)}" style="width:${size}px;height:${size}px;" class="object-contain flex-shrink-0 rounded-md" onerror="this.outerHTML=renderLubShapeSvg('${lub.shape}','${lub.color}',${Math.min(size, 42)})" />`;
 }
 
 function getFreqStyle(freq) {
@@ -1161,8 +1167,8 @@ function processLiveData(liveData) {
 }
 
 async function refreshLiveData() {
-  const icon = document.getElementById('refresh-icon');
-  if (icon) icon.classList.add('spinner');
+  const wrap = document.getElementById('refresh-icon-wrap');
+  if (wrap) wrap.classList.add('spinner');
   try {
     const liveData = await fetchAppData();
     processLiveData(liveData);
@@ -1171,7 +1177,7 @@ async function refreshLiveData() {
   } catch (e) {
     showBanner('No se pudo actualizar desde SharePoint: ' + e.message);
   } finally {
-    if (icon) icon.classList.remove('spinner');
+    if (wrap) wrap.classList.remove('spinner');
   }
 }
 
@@ -1712,7 +1718,7 @@ function renderLubPoints(points) {
 
           <!-- Lubricant visual strip -->
           <div class="mt-3 p-2.5 rounded-xl border ${cStyle.bg} ${cStyle.border} flex items-center gap-3">
-            ${lub ? renderLubShapeSvg(lub.shape, lub.color, 34) : ''}
+            ${lub ? renderLubVisual(lub, 48) : ''}
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-black ${cStyle.text}">${escapeHtml(lub ? lub.visual : (p.codigoLub || 'Sin código'))}</span>
@@ -1786,7 +1792,7 @@ function renderLubUsed(usedCodes, resumenTexto) {
     return `
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-start gap-3">
-          ${renderLubShapeSvg(lub.shape, lub.color, 42)}
+          ${renderLubVisual(lub, 56)}
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-black px-2 py-0.5 rounded-md ${cStyle.bg} ${cStyle.text} border ${cStyle.border}">${escapeHtml(lub.visual)}</span>
