@@ -91,8 +91,8 @@
       page-break-inside: avoid;
       min-height: 245px;
     }
-    .qr-card .qr-brand { font-size: 9px; font-weight: 800; color: #E30613; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
-    .qr-card .qr-sub { font-size: 8px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; text-align: center; }
+    .qr-card .qr-brand { font-size: 11.5px; font-weight: 900; color: #E30613; text-transform: uppercase; letter-spacing: 0.8px; text-align: center; line-height: 1.15; }
+    .qr-card .qr-sub { font-size: 8.5px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; margin-bottom: 6px; text-align: center; }
     .qr-card .qr-box { width: 128px; height: 128px; display: flex; align-items: center; justify-content: center; }
     .qr-card .eq-name { font-size: 10.5px; font-weight: 800; text-align: center; margin-top: 8px; text-transform: uppercase; line-height: 1.2; }
     .qr-card .eq-area { font-size: 8.5px; color: #475569; margin-top: 2px; text-align: center; }
@@ -712,10 +712,9 @@
             <span id="refresh-icon-wrap" class="inline-flex"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
             <span class="hidden sm:inline">Actualizar</span>
           </button>
-          <button id="btn-print-catalog-qr" onclick="openPrintFiltered()"
-            class="text-xs font-semibold bg-brand hover:bg-brand-dark text-white px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            <span id="btn-print-qr-label">QR Todos</span>
+          <button id="btn-print-catalog-qr" onclick="openPrintFiltered()" title="Imprimir rótulos QR"
+            class="bg-brand hover:bg-brand-dark text-white p-2 rounded-xl flex items-center justify-center shadow-sm transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i>
           </button>
           <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-2 rounded-xl hover:bg-slate-100 transition-colors">
             <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -1899,12 +1898,12 @@ function filterMachines() {
   });
   currentFilteredMachines = filtered;
 
-  // Update QR print button label
-  const lbl = document.getElementById('btn-print-qr-label');
-  if (lbl) {
-    lbl.textContent = (activeAreaFilter === 'TODAS' && !q && !onlyMissingDocs)
-      ? `QR Todos (${filtered.length})`
-      : `QR Filtrados (${filtered.length})`;
+  // Update QR print button tooltip
+  const qrBtn = document.getElementById('btn-print-catalog-qr');
+  if (qrBtn) {
+    qrBtn.title = (activeAreaFilter === 'TODAS' && !q && !onlyMissingDocs)
+      ? `Imprimir QR Todos (${filtered.length})`
+      : `Imprimir QR Filtrados (${filtered.length})`;
   }
   renderAdminGrid(filtered);
 }
@@ -1969,8 +1968,8 @@ function generateQrCardHtml(machine, containerId) {
   return `
     <div class="qr-card">
       <div>
-        <div class="qr-brand">Mantenimiento · Planta</div>
-        <div class="qr-sub">Conoce a tu Equipo</div>
+        <div class="qr-brand">Conoce a tu Equipo</div>
+        <div class="qr-sub">Mantenimiento</div>
       </div>
       <div id="${containerId}" class="qr-box"></div>
       <div class="w-full flex flex-col items-center">
