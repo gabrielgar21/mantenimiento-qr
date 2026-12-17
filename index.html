@@ -32,6 +32,7 @@
     }
     .view { display: none !important; }
     .view.active { display: flex !important; flex-direction: column; }
+
     .pill-btn { transition: all 0.15s ease; }
     .pill-btn.active {
       background-color: #E30613 !important;
@@ -39,8 +40,24 @@
       border-color: #E30613 !important;
       box-shadow: 0 2px 6px rgba(227, 6, 19, 0.22);
     }
+
+    .tab-btn { transition: all 0.15s ease; border-bottom: 2.5px solid transparent; }
+    .tab-btn.active {
+      color: #E30613 !important;
+      border-bottom-color: #E30613 !important;
+      background-color: #FEF2F2;
+    }
+
+    .subtab-btn { transition: all 0.15s ease; }
+    .subtab-btn.active {
+      background-color: #0F172A !important;
+      color: #FFFFFF !important;
+      border-color: #0F172A !important;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { animation: spin 1s linear infinite; }
     @keyframes toastIn {
@@ -49,27 +66,80 @@
     }
     .toast-anim { animation: toastIn 0.2s ease-out forwards; }
 
-    /* Print Styles */
-    @media print {
-      body { background: #FFFFFF !important; }
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area { position: fixed; left: 0; top: 0; width: 100%; background: #FFFFFF; padding: 12px; }
+    /* ============================================================
+       QR PRINT LAYOUT — A4 CLEAN GRID (3x3 = 9 per page, zero overlap)
+       ============================================================ */
+    .qr-grid-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+      max-width: 900px;
+      margin: 0 auto;
     }
     .qr-card {
-      display: inline-flex; flex-direction: column; align-items: center;
-      border: 2px solid #0F172A; border-top: 8px solid #E30613;
-      border-radius: 12px; padding: 14px 14px 12px;
-      background: #FFFFFF; color: #0F172A; width: 210px; margin: 8px;
-      page-break-inside: avoid; vertical-align: top;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #0F172A;
+      border-top: 8px solid #E30613;
+      border-radius: 12px;
+      padding: 12px 10px 10px;
+      background: #FFFFFF;
+      color: #0F172A;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      min-height: 245px;
     }
-    .qr-card .qr-brand { font-size: 9px; font-weight: 800; color: #E30613; text-transform: uppercase; letter-spacing: 1.2px; }
-    .qr-card .qr-sub { font-size: 8px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
-    .qr-card .eq-name { font-size: 11px; font-weight: 800; text-align: center; margin-top: 8px; text-transform: uppercase; line-height: 1.25; }
-    .qr-card .eq-area { font-size: 9px; color: #475569; margin-top: 3px; text-align: center; }
+    .qr-card .qr-brand { font-size: 9px; font-weight: 800; color: #E30613; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+    .qr-card .qr-sub { font-size: 8px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; text-align: center; }
+    .qr-card .qr-box { width: 128px; height: 128px; display: flex; align-items: center; justify-content: center; }
+    .qr-card .eq-name { font-size: 10.5px; font-weight: 800; text-align: center; margin-top: 8px; text-transform: uppercase; line-height: 1.2; }
+    .qr-card .eq-area { font-size: 8.5px; color: #475569; margin-top: 2px; text-align: center; }
     .qr-card .eq-sap {
-      font-size: 10px; font-weight: 700; color: #0F172A; background: #F1F5F9;
-      border: 1px solid #CBD5E1; border-radius: 6px; padding: 2px 8px; margin-top: 6px;
+      font-size: 9.5px; font-weight: 700; color: #0F172A; background: #F1F5F9;
+      border: 1px solid #CBD5E1; border-radius: 6px; padding: 2px 8px; margin-top: 5px;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .view, #loading-screen, #error-banner, #toast, #print-modal, #image-lightbox {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+      #print-area .qr-grid-print {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6mm !important;
+        width: 100% !important;
+      }
+      #print-area .qr-card {
+        min-height: 78mm !important;
+        max-height: 84mm !important;
+        width: 100% !important;
+        margin: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
     }
   </style>
 </head>
@@ -87,9 +157,32 @@
 <!-- ============================================================ -->
 <!--  TOAST NOTIFICATION                                           -->
 <!-- ============================================================ -->
-<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 toast-anim">
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 toast-anim whitespace-nowrap">
   <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-  <span id="toast-msg">Copiado</span>
+  <span id="toast-msg">Listo</span>
+</div>
+
+<!-- ============================================================ -->
+<!--  IMAGE LIGHTBOX MODAL                                         -->
+<!-- ============================================================ -->
+<div id="image-lightbox" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex flex-col items-center justify-center p-4" onclick="closeLightbox()">
+  <div class="w-full max-w-2xl bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+      <div class="min-w-0">
+        <div id="lightbox-title" class="text-slate-900 font-bold text-sm truncate">Punto de lubricación</div>
+        <div id="lightbox-sub" class="text-slate-500 text-xs truncate"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="lightbox-open-link" href="#" target="_blank" rel="noopener" class="text-xs font-semibold text-brand hover:underline px-2 py-1">Abrir original ↗</a>
+        <button onclick="closeLightbox()" class="text-slate-500 hover:text-slate-900 bg-slate-100 p-1.5 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div class="bg-slate-100 flex items-center justify-center p-3 max-h-[75vh] overflow-auto">
+      <img id="lightbox-img" src="" alt="Foto punto de lubricación" class="max-h-[70vh] w-auto rounded-lg object-contain" />
+    </div>
+  </div>
 </div>
 
 <!-- ============================================================ -->
@@ -100,7 +193,7 @@
     <i data-lucide="wrench" class="w-6 h-6 text-brand"></i>
   </div>
   <div class="text-brand text-2xl sm:text-3xl font-black tracking-tight">MANTENIMIENTO</div>
-  <div class="text-slate-500 text-sm font-medium mt-0.5 mb-8">Planta · Conoce a tu Equipo</div>
+  <div class="text-slate-500 text-sm font-medium mt-0.5 mb-8">Portal de Gestión · Planta</div>
   <div class="w-52 bg-slate-200 rounded-full h-1.5 overflow-hidden">
     <div id="loading-bar" class="bg-brand h-full rounded-full transition-all duration-500" style="width:15%"></div>
   </div>
@@ -112,16 +205,14 @@
 <!-- ============================================================ -->
 <div id="view-login" class="view min-h-screen items-center justify-center px-5 py-10 bg-slate-100">
   <div class="w-full max-w-sm">
-    <!-- Brand Header -->
     <div class="text-center mb-7">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-sm mb-3">
         <i data-lucide="cog" class="w-7 h-7 text-brand"></i>
       </div>
       <div class="text-brand text-3xl font-black tracking-tight leading-none">MANTENIMIENTO</div>
-      <div class="text-slate-600 text-sm font-semibold mt-1.5">Planta · Conoce a tu Equipo</div>
+      <div class="text-slate-600 text-sm font-semibold mt-1.5">Portal de Gestión · Planta</div>
     </div>
 
-    <!-- Card -->
     <div class="bg-white rounded-2xl p-6 border border-slate-200 border-t-4 border-t-brand shadow-md">
       <h2 class="text-slate-800 font-bold text-sm mb-5 uppercase tracking-wider flex items-center gap-2">
         <i data-lucide="user-check" class="w-4 h-4 text-brand"></i>
@@ -155,18 +246,144 @@
 </div>
 
 <!-- ============================================================ -->
-<!--  TECH SCAN VIEW                                               -->
+<!--  MAIN MENU VIEW (HUB)                                         -->
+<!-- ============================================================ -->
+<div id="view-home" class="view min-h-screen bg-slate-100">
+  <header class="bg-white border-b border-slate-200 border-t-4 border-t-brand px-4 py-3.5 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <div class="text-brand font-black text-lg tracking-tight leading-none">MANTENIMIENTO</div>
+        <div class="text-slate-500 text-xs font-medium mt-0.5">Portal de Gestión · Planta</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="text-right hidden sm:block">
+          <div id="home-user-name" class="text-slate-800 text-xs font-bold leading-tight"></div>
+          <div id="home-user-role" class="text-slate-400 text-[11px] font-medium"></div>
+        </div>
+        <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-2 rounded-xl hover:bg-slate-100 transition-colors">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1">
+    <div class="mb-6">
+      <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Bienvenido</p>
+      <h1 id="home-greeting" class="text-2xl font-black text-slate-900 mt-0.5">Panel Principal</h1>
+      <p class="text-slate-500 text-sm mt-1">Selecciona el módulo al que deseas ingresar.</p>
+    </div>
+
+    <!-- Modules Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- 1. Máquinas (ACTIVE) -->
+      <button onclick="openMachinesModule()"
+        class="text-left bg-white hover:bg-red-50/30 rounded-2xl p-5 border-2 border-slate-200 hover:border-brand shadow-sm hover:shadow-md transition-all group flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-brand text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">Disponible</span>
+          </div>
+          <h2 class="text-slate-900 font-extrabold text-lg">Máquinas</h2>
+          <p class="text-slate-500 text-xs sm:text-sm mt-1 leading-relaxed">
+            Ficha técnica, manuales, repuestos por sistema, consumibles y mapa de lubricación.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-brand text-xs font-bold">
+          <span id="home-machines-cta">Abrir catálogo de equipos</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </button>
+
+      <!-- 2. Generar OT Preventiva (COMING SOON) -->
+      <div onclick="showToast('Módulo en migración — Coming soon...')"
+        class="bg-white/75 rounded-2xl p-5 border border-slate-200 shadow-sm opacity-75 cursor-not-allowed flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-6 h-6"></i>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-full">
+              <i data-lucide="lock" class="w-3 h-3"></i> Coming soon...
+            </span>
+          </div>
+          <h2 class="text-slate-700 font-extrabold text-lg">Generar OT Preventiva</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
+            Registro y seguimiento de órdenes de trabajo planificadas y rutinas preventivas.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-slate-400 text-xs font-semibold">
+          Próximamente disponible
+        </div>
+      </div>
+
+      <!-- 3. Generar OT Correctiva (COMING SOON) -->
+      <div onclick="showToast('Módulo en migración — Coming soon...')"
+        class="bg-white/75 rounded-2xl p-5 border border-slate-200 shadow-sm opacity-75 cursor-not-allowed flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center">
+              <i data-lucide="wrench" class="w-6 h-6"></i>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-full">
+              <i data-lucide="lock" class="w-3 h-3"></i> Coming soon...
+            </span>
+          </div>
+          <h2 class="text-slate-700 font-extrabold text-lg">Generar OT Correctiva</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
+            Reporte rápido de fallas en planta, avisos de avería y registro de intervenciones.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-slate-400 text-xs font-semibold">
+          Próximamente disponible
+        </div>
+      </div>
+
+      <!-- 4. Generar ACR (COMING SOON) -->
+      <div onclick="showToast('Módulo en migración — Coming soon...')"
+        class="bg-white/75 rounded-2xl p-5 border border-slate-200 shadow-sm opacity-75 cursor-not-allowed flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center">
+              <i data-lucide="git-branch" class="w-6 h-6"></i>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-full">
+              <i data-lucide="lock" class="w-3 h-3"></i> Coming soon...
+            </span>
+          </div>
+          <h2 class="text-slate-700 font-extrabold text-lg">Generar ACR</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
+            Análisis de Causa Raíz para fallas críticas, 5 Porqués y planes de acción.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-slate-400 text-xs font-semibold">
+          Próximamente disponible
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============================================================ -->
+<!--  TECH INFO / QR SCAN VIEW (when tech opens Machines from Menu)-->
 <!-- ============================================================ -->
 <div id="view-scan" class="view min-h-screen bg-slate-100">
   <header class="bg-white border-b border-slate-200 border-t-4 border-t-brand px-4 py-3.5 sticky top-0 z-10 shadow-sm">
     <div class="max-w-3xl mx-auto flex items-center justify-between">
-      <div>
-        <div class="text-brand font-black text-base tracking-tight leading-none">MANTENIMIENTO</div>
-        <div class="text-slate-500 text-xs mt-0.5">Planta · Conoce a tu Equipo</div>
-      </div>
       <div class="flex items-center gap-2.5">
-        <span id="scan-user-name" class="text-slate-700 text-xs sm:text-sm font-semibold bg-slate-100 px-3 py-1 rounded-full border border-slate-200"></span>
-        <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+        <button onclick="openHome()" class="text-slate-600 hover:text-brand bg-slate-100 hover:bg-red-50 p-2 rounded-xl transition-colors" title="Menú Principal">
+          <i data-lucide="home" class="w-4 h-4"></i>
+        </button>
+        <div>
+          <div class="text-brand font-black text-base tracking-tight leading-none">MANTENIMIENTO</div>
+          <div class="text-slate-500 text-xs mt-0.5">Módulo de Máquinas</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="scan-user-name" class="text-slate-700 text-xs font-semibold bg-slate-100 px-3 py-1 rounded-full border border-slate-200"></span>
+        <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-1.5 rounded-lg hover:bg-slate-100">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
@@ -178,17 +395,17 @@
       <div class="w-20 h-20 rounded-2xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center mx-auto mb-5">
         <i data-lucide="qr-code" class="w-10 h-10"></i>
       </div>
-      <h2 class="text-slate-900 font-extrabold text-xl mb-2">Escanear Equipo</h2>
+      <h2 class="text-slate-900 font-extrabold text-xl mb-2">Escanea el QR del Equipo</h2>
       <p class="text-slate-500 text-sm mb-6 leading-relaxed">
-        Toma una foto al código QR pegado en la máquina para consultar su ficha técnica, manuales, lubricación y repuestos.
+        Apunta la <strong>cámara principal de tu celular</strong> al código QR pegado en la máquina para abrir su ficha directamente.
       </p>
 
       <input type="file" id="qr-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleQrFile(event)" />
 
       <button onclick="document.getElementById('qr-file-input').click()"
-        class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 shadow-sm transition-colors">
-        <i data-lucide="camera" class="w-5 h-5"></i>
-        Abrir Cámara
+        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-xl flex items-center justify-center gap-2 border border-slate-200 text-sm transition-colors">
+        <i data-lucide="camera" class="w-4 h-4"></i>
+        O tomar foto al QR desde aquí
       </button>
 
       <div id="scan-error" class="mt-4 text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 text-xs font-medium hidden">
@@ -205,35 +422,57 @@
 </div>
 
 <!-- ============================================================ -->
-<!--  MACHINE DETAIL VIEW                                          -->
+<!--  MACHINE DETAIL VIEW (4 TABS)                                 -->
 <!-- ============================================================ -->
 <div id="view-detail" class="view min-h-screen bg-slate-100">
   <!-- Sticky Header -->
-  <header class="bg-white border-b border-slate-200 border-t-4 border-t-brand px-4 py-3 sticky top-0 z-20 shadow-sm">
-    <div class="max-w-3xl mx-auto flex items-center gap-3">
-      <button id="detail-back-btn" onclick="goBack()" class="text-slate-600 hover:text-brand bg-slate-100 hover:bg-red-50 p-2 rounded-xl transition-colors">
+  <header class="bg-white border-b border-slate-200 border-t-4 border-t-brand sticky top-0 z-20 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2.5">
+      <!-- Admin Back to Catalog button (hidden for techs!) -->
+      <button id="detail-back-admin-btn" onclick="showView('view-admin')" title="Volver al catálogo"
+        class="hidden text-slate-600 hover:text-brand bg-slate-100 hover:bg-red-50 p-2 rounded-xl transition-colors">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
+      <!-- Home Menu button -->
+      <button onclick="openHome()" title="Menú Principal"
+        class="text-slate-600 hover:text-brand bg-slate-100 hover:bg-red-50 p-2 rounded-xl transition-colors">
+        <i data-lucide="home" class="w-4 h-4"></i>
       </button>
       <div class="flex-1 min-w-0">
         <div class="text-brand font-black text-[11px] tracking-wider uppercase leading-none">MANTENIMIENTO</div>
         <div class="text-slate-900 font-bold text-sm truncate mt-0.5" id="detail-header-name">—</div>
       </div>
-      <button id="detail-scan-another-btn" onclick="showView('view-scan')" class="hidden text-xs font-semibold bg-brand/10 text-brand hover:bg-brand hover:text-white px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5">
-        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-        <span>Otro QR</span>
-      </button>
       <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
         <i data-lucide="log-out" class="w-4 h-4"></i>
       </button>
     </div>
+
+    <!-- 4 Main Machine Tabs -->
+    <div class="max-w-3xl mx-auto grid grid-cols-4 border-t border-slate-100 text-xs font-bold text-slate-500">
+      <button id="mtab-btn-ficha" onclick="switchMachineTab('ficha')" class="tab-btn active py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Ficha</span>
+      </button>
+      <button id="mtab-btn-repuestos" onclick="switchMachineTab('repuestos')" class="tab-btn py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1">
+        <i data-lucide="cog" class="w-4 h-4"></i>
+        <span>Repuestos</span>
+      </button>
+      <button id="mtab-btn-consumibles" onclick="switchMachineTab('consumibles')" class="tab-btn py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1">
+        <i data-lucide="package" class="w-4 h-4"></i>
+        <span>Consumibles</span>
+      </button>
+      <button id="mtab-btn-lubricacion" onclick="switchMachineTab('lubricacion')" class="tab-btn py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1">
+        <i data-lucide="droplets" class="w-4 h-4"></i>
+        <span>Lubricación</span>
+      </button>
+    </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="px-4 py-5 space-y-4 max-w-3xl mx-auto w-full pb-12">
+  <main class="px-4 py-4 space-y-4 max-w-3xl mx-auto w-full pb-12">
 
-    <!-- 1. HERO CARD -->
-    <section class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-brand shadow-sm">
-      <div class="flex items-center gap-2 flex-wrap mb-2.5">
+    <!-- HERO CARD (Always visible across tabs) -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 border-l-4 border-l-brand shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap mb-2">
         <button id="detail-sap-btn" onclick="copyText(currentMachine.sap, 'Código SAP del equipo')"
           class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-brand text-xs font-bold px-3 py-1 rounded-full border border-red-200 transition-colors">
           <span id="detail-sap-badge">SAP —</span>
@@ -241,124 +480,212 @@
         </button>
         <span id="detail-area-badge" class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1 rounded-full border border-slate-200"></span>
       </div>
-
-      <h1 id="detail-name" class="text-xl sm:text-2xl font-black text-slate-900 leading-tight"></h1>
-      <p id="detail-brand-model" class="text-slate-500 text-sm font-medium mt-1"></p>
+      <h1 id="detail-name" class="text-lg sm:text-2xl font-black text-slate-900 leading-tight"></h1>
+      <p id="detail-brand-model" class="text-slate-500 text-xs sm:text-sm font-medium mt-1"></p>
     </section>
 
-    <!-- 2. TECHNICAL SPECIFICATIONS GRID -->
-    <section id="detail-specs-section" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hidden">
-      <div class="flex items-center justify-between mb-3.5">
-        <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+    <!-- ========================================== -->
+    <!-- TAB 1: FICHA TÉCNICA + MANUALES PDF        -->
+    <!-- ========================================== -->
+    <div id="mtab-ficha" class="space-y-4">
+      <!-- Specs Grid -->
+      <section id="detail-specs-section" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hidden">
+        <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 mb-3.5">
           <i data-lucide="cpu" class="w-4 h-4 text-brand"></i>
-          Ficha Técnica
+          Especificaciones Técnicas
         </h3>
-      </div>
-      <div id="detail-specs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-    </section>
+        <div id="detail-specs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </section>
 
-    <!-- 3. DOCUMENTATION & LUBRICATION -->
-    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-      <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 mb-3.5">
-        <i data-lucide="folder-open" class="w-4 h-4 text-brand"></i>
-        Documentación y Lubricación
-      </h3>
+      <!-- Manuals PDF -->
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 mb-3.5">
+          <i data-lucide="folder-open" class="w-4 h-4 text-brand"></i>
+          Manuales y Planos (PDF)
+        </h3>
+        <div id="detail-docs-list" class="space-y-2.5"></div>
+      </section>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <!-- Manual de Operación -->
-        <a id="btn-manual-op" href="#" target="_blank" rel="noopener"
-          class="doc-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50/60 hover:border-red-200 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-red-100 text-brand flex items-center justify-center flex-shrink-0">
-            <i data-lucide="book-open" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-slate-900 font-bold text-sm leading-tight">Manual de Operación</div>
-            <div class="doc-status text-xs text-emerald-600 font-medium mt-0.5">Abrir PDF</div>
-          </div>
-          <i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
-        </a>
+      <!-- Admin Print Single QR -->
+      <section id="detail-qr-section" class="hidden">
+        <button onclick="printSingleQr(currentMachine)"
+          class="w-full bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white font-bold py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Imprimir Rótulo QR de este Equipo
+        </button>
+      </section>
+    </div>
 
-        <!-- Manual de Despiece -->
-        <a id="btn-manual-despiece" href="#" target="_blank" rel="noopener"
-          class="doc-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/60 hover:border-blue-200 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="wrench" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-slate-900 font-bold text-sm leading-tight">Manual de Despiece</div>
-            <div class="doc-status text-xs text-emerald-600 font-medium mt-0.5">Abrir PDF</div>
-          </div>
-          <i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
-        </a>
-
-        <!-- Planos Eléctricos -->
-        <a id="btn-planos" href="#" target="_blank" rel="noopener"
-          class="doc-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 hover:border-amber-200 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="zap" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-slate-900 font-bold text-sm leading-tight">Planos Eléctricos</div>
-            <div class="doc-status text-xs text-emerald-600 font-medium mt-0.5">Abrir PDF</div>
-          </div>
-          <i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
-        </a>
-
-        <!-- Ruta de Lubricación -->
-        <a id="btn-lubricacion" href="#" target="_blank" rel="noopener"
-          class="doc-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/60 hover:border-emerald-200 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="droplets" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-slate-900 font-bold text-sm leading-tight">Ruta de Lubricación</div>
-            <div class="doc-status text-xs text-emerald-600 font-medium mt-0.5">Abrir PDF</div>
-          </div>
-          <i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
-        </a>
-      </div>
-
-      <!-- Optional Lubricant Summary Banner -->
-      <div id="detail-lub-summary" class="hidden mt-3 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5">
-        <i data-lucide="info" class="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5"></i>
-        <div class="text-xs text-emerald-900">
-          <span class="font-bold">Lubricantes recomendados:</span>
-          <span id="detail-lub-summary-text"></span>
+    <!-- ========================================== -->
+    <!-- TAB 2: REPUESTOS (DESGLOSE POR SISTEMA)    -->
+    <!-- ========================================== -->
+    <div id="mtab-repuestos" class="hidden space-y-3">
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="cog" class="w-4 h-4 text-brand"></i>
+            Repuestos por Sistema
+            <span id="repuestos-count" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[11px] font-bold">0</span>
+          </h3>
         </div>
-      </div>
-    </section>
 
-    <!-- 4. CONSUMABLES / SPARE PARTS (BOM) -->
-    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-      <div class="flex items-center justify-between gap-2 mb-3.5">
-        <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="package" class="w-4 h-4 text-brand"></i>
-          Repuestos y Consumibles
-          <span id="consumables-count" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[11px] font-bold">0</span>
-        </h3>
-      </div>
-
-      <!-- Search & System filter (shown when machine has consumables) -->
-      <div id="consumables-controls" class="hidden space-y-2.5 mb-3.5">
-        <div class="relative">
+        <div id="repuestos-search-wrap" class="relative mb-3.5 hidden">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="consumables-search" type="text" placeholder="Buscar repuesto o código SAP..." oninput="renderFilteredConsumables()"
+          <input id="repuestos-search" type="text" placeholder="Buscar repuesto, sistema o código SAP..." oninput="renderRepuestos()"
             class="w-full bg-slate-50 text-slate-900 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 focus:outline-none focus:border-brand focus:bg-white" />
         </div>
-        <div id="consumables-system-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div id="repuestos-accordion" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: CONSUMIBLES (MATERIALES FRECUENTES) -->
+    <!-- ========================================== -->
+    <div id="mtab-consumibles" class="hidden space-y-3">
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h3 class="text-slate-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="package" class="w-4 h-4 text-brand"></i>
+            Consumibles Frecuentes
+            <span id="consumables-count" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-[11px] font-bold">0</span>
+          </h3>
+        </div>
+
+        <div id="consumables-search-wrap" class="relative mb-3.5 hidden">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="consumables-search" type="text" placeholder="Buscar consumible o código SAP..." oninput="renderConsumables()"
+            class="w-full bg-slate-50 text-slate-900 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 focus:outline-none focus:border-brand focus:bg-white" />
+        </div>
+
+        <div id="consumables-list" class="space-y-2"></div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: LUBRICACIÓN (3 SUB-VISTAS)          -->
+    <!-- ========================================== -->
+    <div id="mtab-lubricacion" class="hidden space-y-4">
+      <!-- Sub-navigation -->
+      <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm grid grid-cols-3 gap-1.5">
+        <button id="lsub-btn-puntos" onclick="switchLubSubtab('puntos')"
+          class="subtab-btn active py-2 px-2 rounded-xl text-xs font-bold border border-transparent text-slate-600">
+          Puntos (<span id="lub-points-count">0</span>)
+        </button>
+        <button id="lsub-btn-lubricantes" onclick="switchLubSubtab('lubricantes')"
+          class="subtab-btn py-2 px-2 rounded-xl text-xs font-bold border border-transparent text-slate-600">
+          Lubricantes (<span id="lub-used-count">0</span>)
+        </button>
+        <button id="lsub-btn-leyenda" onclick="switchLubSubtab('leyenda')"
+          class="subtab-btn py-2 px-2 rounded-xl text-xs font-bold border border-transparent text-slate-600">
+          Leyenda
+        </button>
       </div>
 
-      <div id="consumables-list" class="space-y-2"></div>
-    </section>
+      <!-- SUB 4A: PUNTOS DE LUBRICACIÓN -->
+      <div id="lsub-puntos" class="space-y-3">
+        <!-- Safety LOTO strip -->
+        <div class="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-red-900">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-brand flex-shrink-0"></i>
+          <span><strong>Seguridad:</strong> Parar y bloquear (LOTO) · Usar solo el lubricante cuyo código visual coincide con el punto.</span>
+        </div>
 
-    <!-- 5. ADMIN PRINT QR -->
-    <section id="detail-qr-section" class="hidden">
-      <button onclick="printSingleQr(currentMachine)"
-        class="w-full bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white font-bold py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
-        <i data-lucide="printer" class="w-4 h-4"></i>
-        Imprimir Rótulo QR de este Equipo
-      </button>
-    </section>
+        <!-- Frequency filters -->
+        <div id="lub-freq-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Points list -->
+        <div id="lub-points-list" class="space-y-3"></div>
+
+        <!-- Optional Full PDF Link -->
+        <div id="lub-pdf-fallback" class="hidden pt-1">
+          <a id="lub-pdf-link" href="#" target="_blank" rel="noopener"
+            class="flex items-center justify-center gap-2 w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+            Ver carta completa de lubricación (PDF) ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- SUB 4B: LUBRICANTES DEL EQUIPO -->
+      <div id="lsub-lubricantes" class="hidden space-y-3">
+        <div id="lub-used-list" class="space-y-3"></div>
+      </div>
+
+      <!-- SUB 4C: LEYENDA VISUAL DE PLANTA -->
+      <div id="lsub-leyenda" class="hidden space-y-4">
+        <!-- 1. Formas -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <h4 class="text-slate-900 font-extrabold text-xs uppercase tracking-wider mb-3">1. La FORMA indica el tipo de lubricante</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+              <svg width="38" height="38" viewBox="0 0 40 40" class="flex-shrink-0"><circle cx="20" cy="20" r="17" fill="#0EA5E9" stroke="#0369A1" stroke-width="2"/><text x="20" y="23" text-anchor="middle" fill="white" font-size="10" font-weight="800">A</text></svg>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Círculo</div>
+                <div class="text-xs text-slate-500">Aceite a granel (ISO VG)</div>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+              <svg width="38" height="38" viewBox="0 0 40 40" class="flex-shrink-0"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="#0D9488" stroke="#115E59" stroke-width="2"/><text x="20" y="23" text-anchor="middle" fill="white" font-size="10" font-weight="800">G</text></svg>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Hexágono</div>
+                <div class="text-xs text-slate-500">Grasa (Grado NLGI)</div>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+              <svg width="38" height="38" viewBox="0 0 40 40" class="flex-shrink-0"><rect x="4" y="4" width="32" height="32" rx="6" fill="#0D9488" stroke="#115E59" stroke-width="2"/><text x="20" y="23" text-anchor="middle" fill="white" font-size="10" font-weight="800">S</text></svg>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Cuadrado</div>
+                <div class="text-xs text-slate-500">Aerosol / Spray</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Colores de seguridad -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <h4 class="text-slate-900 font-extrabold text-xs uppercase tracking-wider mb-3">2. El COLOR indica seguridad alimentaria y familia</h4>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+              <span class="w-5 h-5 rounded-md bg-teal-600 flex-shrink-0"></span>
+              <div><strong class="text-teal-900">Verde turquesa:</strong> <span class="text-teal-800">NSF H1 (contacto incidental) o 3H (desmoldante). Requerido en zona de alimentos.</span></div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-red-50 border border-red-200">
+              <span class="w-5 h-5 rounded-md bg-red-600 flex-shrink-0"></span>
+              <div><strong class="text-red-900">Rojo:</strong> <span class="text-red-800">NSF H2 o sin registro. PROHIBIDO en zona de producto.</span></div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+              <span class="w-5 h-5 rounded-md bg-blue-600 flex-shrink-0"></span>
+              <div><strong class="text-blue-900">Azul:</strong> <span class="text-blue-800">Aceite hidráulico industrial (No H1).</span></div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="w-5 h-5 rounded-md bg-emerald-600 flex-shrink-0"></span>
+              <div><strong class="text-emerald-900">Verde:</strong> <span class="text-emerald-800">Aceite de engranajes / reductores industrial (No H1).</span></div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-200">
+              <span class="w-5 h-5 rounded-md bg-orange-500 flex-shrink-0"></span>
+              <div><strong class="text-orange-900">Naranja:</strong> <span class="text-orange-800">Aceite de bomba de vacío. No mezclar bases distintas (Éster vs. Sintético).</span></div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+              <span class="w-5 h-5 rounded-md bg-slate-500 flex-shrink-0"></span>
+              <div><strong class="text-slate-800">Gris:</strong> <span class="text-slate-600">Auxiliar (limpiador / solvente). No lubrica.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Frecuencias -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <h4 class="text-slate-900 font-extrabold text-xs uppercase tracking-wider mb-3">3. Frecuencias (color de franja del sticker)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold text-center">
+            <div class="rounded-xl p-2.5 text-white" style="background:#7030A0;">D · Diaria</div>
+            <div class="rounded-xl p-2.5 text-white" style="background:#1F3864;">S · Semanal</div>
+            <div class="rounded-xl p-2.5 text-slate-900" style="background:#FFC000;">Q · Quincenal</div>
+            <div class="rounded-xl p-2.5 text-white" style="background:#404040;">M · Mensual</div>
+            <div class="rounded-xl p-2.5 text-white" style="background:#78481E;">T · Trimestral</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -369,9 +696,15 @@
   <header class="bg-white border-b border-slate-200 border-t-4 border-t-brand sticky top-0 z-20 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 pt-4 pb-3">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <div>
-          <div class="text-brand font-black text-lg tracking-tight leading-none">MANTENIMIENTO</div>
-          <div class="text-slate-500 text-xs font-medium mt-0.5">Planta · Catálogo de Equipos</div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openHome()" title="Menú Principal"
+            class="text-slate-600 hover:text-brand bg-slate-100 hover:bg-red-50 p-2 rounded-xl transition-colors">
+            <i data-lucide="home" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <div class="text-brand font-black text-lg tracking-tight leading-none">MANTENIMIENTO</div>
+            <div class="text-slate-500 text-xs font-medium mt-0.5">Catálogo de Equipos</div>
+          </div>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="refreshLiveData()" title="Actualizar desde SharePoint"
@@ -379,10 +712,10 @@
             <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Actualizar</span>
           </button>
-          <button onclick="openPrintAll()"
+          <button id="btn-print-catalog-qr" onclick="openPrintFiltered()"
             class="text-xs font-semibold bg-brand hover:bg-brand-dark text-white px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            <span>QR Todos</span>
+            <span id="btn-print-qr-label">QR Todos</span>
           </button>
           <button onclick="handleLogout()" title="Cerrar sesión" class="text-slate-400 hover:text-brand p-2 rounded-xl hover:bg-slate-100 transition-colors">
             <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -405,7 +738,6 @@
     </div>
   </header>
 
-  <!-- Machine Grid -->
   <div id="admin-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto w-full pb-12"></div>
 
   <div id="admin-empty" class="hidden text-center text-slate-400 py-16 text-sm font-medium">
@@ -414,16 +746,22 @@
 </div>
 
 <!-- ============================================================ -->
-<!--  PRINT AREA & PREVIEW MODAL                                   -->
+<!--  PRINT AREA (hidden on screen, A4 grid on print)              -->
 <!-- ============================================================ -->
-<div id="print-area" class="hidden p-4 text-center"></div>
+<div id="print-area" class="hidden"></div>
 
+<!-- ============================================================ -->
+<!--  PRINT PREVIEW MODAL                                          -->
+<!-- ============================================================ -->
 <div id="print-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col">
   <div class="flex items-center justify-between px-4 py-3.5 bg-white border-b border-slate-200 shadow-sm">
-    <h2 class="text-slate-900 font-bold text-sm flex items-center gap-2">
-      <i data-lucide="qr-code" class="w-4 h-4 text-brand"></i>
-      Rótulos QR para imprimir
-    </h2>
+    <div>
+      <h2 id="print-modal-title" class="text-slate-900 font-bold text-sm flex items-center gap-2">
+        <i data-lucide="qr-code" class="w-4 h-4 text-brand"></i>
+        Rótulos QR para imprimir (A4 · 9 por hoja)
+      </h2>
+      <p class="text-slate-500 text-[11px] mt-0.5">Consejo: En el diálogo de impresión, activa "Gráficos en segundo plano" para ver los bordes rojos.</p>
+    </div>
     <div class="flex gap-2">
       <button onclick="executePrint()"
         class="bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
@@ -452,6 +790,40 @@ const CONFIG = {
 };
 
 // ----------------------------------------------------------------
+// MASTER LUBRICANTS MATRIX (Planta — LBT-01 a LBT-10)
+// ----------------------------------------------------------------
+const LUBRICANT_MASTER = {
+  'LBT-01': { code: 'LBT-01', visual: 'SA-03-H1', shape: 'square', color: 'teal', sap: '4015507', brand: 'Interflon', product: 'Food Lube G (aerosol)', nsf: 'H1', app: 'Cadenas y guías con carga alta, ejes roscados, husillos', noMix: '' },
+  'LBT-02': { code: 'LBT-02', visual: 'SM-01-NR', shape: 'square', color: 'red', sap: '4008894', brand: 'Interflon', product: 'Lube TF (aerosol)', nsf: 'No registrado', app: 'Ejes, cadenas, guías, articulaciones (sin contacto con alimento)', noMix: 'PROHIBIDO en zona de producto (sin registro H1)' },
+  'LBT-03': { code: 'LBT-03', visual: 'GA-2-H1', shape: 'hexagon', color: 'teal', sap: '4009714', brand: 'SKF', product: 'LGFG 2 (Grasa NLGI 2)', nsf: 'H1', app: 'Rodamientos y chumaceras (transportadores, envolvedoras)', noMix: 'No mezclar con grasas de litio o poliurea sin purgar' },
+  'LBT-04': { code: 'LBT-04', visual: 'SC-01-H2', shape: 'square', color: 'red', sap: '4011617', brand: 'Chesterton', product: '601 (aerosol)', nsf: 'H2', app: 'Cadenas, pines y bujes sin contacto con producto', noMix: 'NSF H2: PROHIBIDO en zona de producto' },
+  'LBT-05': { code: 'LBT-05', visual: 'SA-02-H1', shape: 'square', color: 'teal', sap: '4011414', brand: 'Interflon', product: 'Food Lube (aerosol)', nsf: 'H1', app: 'Multiuso alimentario: cadenas, cables, guías, pivotes, levas', noMix: '' },
+  'LBT-06': { code: 'LBT-06', visual: 'SA-01-3H', shape: 'square', color: 'teal', sap: '4011570', brand: 'JAX', product: 'T-Oil Machinery Coat', nsf: '3H', app: 'Desmoldante y película protectora en contacto directo', noMix: 'Es 3H (desmoldante): no usar como lubricante mecánico' },
+  'LBT-07': { code: 'LBT-07', visual: 'AH-68', shape: 'circle', color: 'blue', sap: '3007838', brand: 'Shell', product: 'Tellus S2 M 68', nsf: 'No H1', app: 'Sistemas hidráulicos industriales (ISO VG 68)', noMix: 'No mezclar con fluidos biodegradables o resistentes al fuego' },
+  'LBT-08': { code: 'LBT-08', visual: 'AE-220', shape: 'circle', color: 'green', sap: '4007254', brand: 'Shell', product: 'Omala S2 GX 220', nsf: 'No H1', app: 'Reductores de engranajes cerrados (ISO VG 220)', noMix: 'No mezclar con sintéticos PAG' },
+  'LBT-09': { code: 'LBT-09', visual: 'AV-100-ESTER', shape: 'circle', color: 'orange', sap: '4008447', brand: 'Busch', product: 'VE 101 (Sintético Éster)', nsf: 'No H1', app: 'Bombas de vacío Busch compatibles (ISO VG 100)', noMix: 'NO mezclar con LBT-10 ni aceites minerales' },
+  'LBT-10': { code: 'LBT-10', visual: 'AV-100-SINT', shape: 'circle', color: 'orange', sap: 'Pendiente', brand: 'Busch', product: 'VS 100 (Sintético)', nsf: 'Por verificar', app: 'Bombas de vacío que lo especifican (ISO VG 100)', noMix: 'NO mezclar con LBT-09 (éster)' }
+};
+
+const FREQ_STYLES = {
+  'diaria':     { short: 'D', label: 'Diaria',     bg: '#7030A0', text: '#FFFFFF' },
+  'semanal':    { short: 'S', label: 'Semanal',    bg: '#1F3864', text: '#FFFFFF' },
+  'quincenal':  { short: 'Q', label: 'Quincenal',  bg: '#FFC000', text: '#0F172A' },
+  'mensual':    { short: 'M', label: 'Mensual',    bg: '#404040', text: '#FFFFFF' },
+  'trimestral': { short: 'T', label: 'Trimestral', bg: '#78481E', text: '#FFFFFF' },
+  'anual':      { short: 'A', label: 'Anual',      bg: '#0F172A', text: '#FFFFFF' }
+};
+
+const COLOR_HEX = {
+  teal:   { fill: '#0D9488', stroke: '#115E59', bg: 'bg-teal-50',   border: 'border-teal-200',   text: 'text-teal-800' },
+  red:    { fill: '#DC2626', stroke: '#991B1B', bg: 'bg-red-50',    border: 'border-red-200',    text: 'text-red-800' },
+  blue:   { fill: '#2563EB', stroke: '#1E40AF', bg: 'bg-blue-50',   border: 'border-blue-200',   text: 'text-blue-800' },
+  green:  { fill: '#16A34A', stroke: '#166534', bg: 'bg-emerald-50',border: 'border-emerald-200',text: 'text-emerald-800' },
+  orange: { fill: '#EA580C', stroke: '#9A3412', bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-800' },
+  gray:   { fill: '#64748B', stroke: '#334155', bg: 'bg-slate-100', border: 'border-slate-300',  text: 'text-slate-700' }
+};
+
+// ----------------------------------------------------------------
 // FALLBACK USERS
 // ----------------------------------------------------------------
 const FALLBACK_USERS = [
@@ -477,14 +849,15 @@ const FALLBACK_USERS = [
 // ----------------------------------------------------------------
 // STATE
 // ----------------------------------------------------------------
-let appData = { machines: [], users: [], consumables: [] };
+let appData = { machines: [], users: [], consumables: [], repuestos: [], lubrication: [] };
 let currentUser = null;
 let currentMachine = null;
 let activeAreaFilter = 'TODAS';
 let onlyMissingDocs = false;
-let activeSystemFilter = 'TODOS';
+let activeLubFreq = 'TODAS';
+let currentFilteredMachines = [];
+let currentPrintMachines = [];
 let usingFallback = false;
-let previousView = null;
 let toastTimer = null;
 
 // ----------------------------------------------------------------
@@ -525,6 +898,44 @@ function formatPower(rawKw) {
   return `${kwText} kW (${hp} HP)`;
 }
 
+function extractDriveId(url) {
+  if (!url) return null;
+  const m1 = String(url).match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  return null;
+}
+
+function getDirectDownloadUrl(url) {
+  const id = extractDriveId(url);
+  if (id) return `https://drive.google.com/uc?export=download&id=${id}`;
+  return url;
+}
+
+function getEmbedImageUrl(url) {
+  if (!url) return '';
+  const id = extractDriveId(url);
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+  return url;
+}
+
+function renderLubShapeSvg(shape, colorKey, size = 34) {
+  const c = COLOR_HEX[colorKey] || COLOR_HEX.gray;
+  if (shape === 'circle') {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="flex-shrink-0"><circle cx="20" cy="20" r="17" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/></svg>`;
+  }
+  if (shape === 'hexagon') {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="flex-shrink-0"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/></svg>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="flex-shrink-0"><rect x="4" y="4" width="32" height="32" rx="6" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/></svg>`;
+}
+
+function getFreqStyle(freq) {
+  const key = normalize(freq);
+  return FREQ_STYLES[key] || { short: (freq || '?')[0].toUpperCase(), label: freq || 'Sin frecuencia', bg: '#64748B', text: '#FFFFFF' };
+}
+
 function showBanner(msg) {
   const msgEl = document.getElementById('error-banner-msg');
   const banEl = document.getElementById('error-banner');
@@ -543,11 +954,11 @@ function showToast(msg) {
   el.classList.remove('hidden');
   safeIcons();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
 }
 
 function copyText(text, label) {
-  if (!text || text === '-' || text === 'S/N') return;
+  if (!text || text === '-' || text === 'S/N' || normalize(text) === 'pendiente') return;
   const clean = String(text).trim();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(clean).then(() => showToast(`${label || 'Código'} copiado: ${clean}`)).catch(() => fallbackCopy(clean, label));
@@ -568,6 +979,20 @@ function fallbackCopy(text, label) {
     showToast(`${label || 'Código'} copiado: ${text}`);
   } catch (e) {}
   document.body.removeChild(ta);
+}
+
+function openLightbox(rawUrl, title, subtitle) {
+  document.getElementById('lightbox-title').textContent = title || 'Punto de lubricación';
+  document.getElementById('lightbox-sub').textContent = subtitle || '';
+  document.getElementById('lightbox-img').src = getEmbedImageUrl(rawUrl);
+  document.getElementById('lightbox-open-link').href = rawUrl;
+  document.getElementById('image-lightbox').classList.remove('hidden');
+  safeIcons();
+}
+
+function closeLightbox() {
+  document.getElementById('image-lightbox').classList.add('hidden');
+  document.getElementById('lightbox-img').src = '';
 }
 
 function setLoadingProgress(pct, msg) {
@@ -598,6 +1023,20 @@ function extractText(val, fallback) {
   return String(val).trim() || fallback;
 }
 
+function extractLookupMachine(item) {
+  let spId = null;
+  let name = '';
+  if (item.Maquina && typeof item.Maquina === 'object') {
+    spId = Number(item.Maquina.Id) || null;
+    name = String(item.Maquina.Value || '').trim();
+  } else if (item['Maquina#Id']) {
+    spId = Number(item['Maquina#Id']) || null;
+  } else if (typeof item.Maquina === 'string') {
+    name = item.Maquina.trim();
+  }
+  return { spId, name };
+}
+
 function mapSharePointMachine(item) {
   const spId = item.ID || item.Id || '';
   return {
@@ -619,7 +1058,9 @@ function mapSharePointMachine(item) {
     planos: extractText(item.PlanosElectricos, ''),
     rutaLubricacion: extractText(item.RutaLubricacion, ''),
     lubricantesResumen: extractText(item.LubricantesResumen, ''),
-    consumables: []
+    consumables: [],
+    repuestos: [],
+    lubrication: []
   };
 }
 
@@ -634,39 +1075,53 @@ function mapSharePointUser(item) {
 }
 
 function mapSharePointConsumable(item) {
-  let machineSpId = null;
-  let machineName = '';
-  if (item.Maquina && typeof item.Maquina === 'object') {
-    machineSpId = Number(item.Maquina.Id) || null;
-    machineName = String(item.Maquina.Value || '').trim();
-  } else if (item['Maquina#Id']) {
-    machineSpId = Number(item['Maquina#Id']) || null;
-  } else if (typeof item.Maquina === 'string') {
-    machineName = item.Maquina.trim();
-  }
+  const m = extractLookupMachine(item);
+  return {
+    id: item.ID || item.Id || '',
+    name: extractText(item.Title || item.Nombre, ''),
+    sap: extractText(item.CodigoSAP, '-'),
+    machineSpId: m.spId,
+    machineName: m.name
+  };
+}
 
+function mapSharePointRepuesto(item) {
+  const m = extractLookupMachine(item);
   return {
     id: item.ID || item.Id || '',
     name: extractText(item.Title || item.Nombre, ''),
     sap: extractText(item.CodigoSAP, '-'),
     sistema: extractText(item.Sistema, 'General'),
-    machineSpId: machineSpId,
-    machineName: machineName
+    machineSpId: m.spId,
+    machineName: m.name
   };
 }
 
-function attachConsumablesToMachines(machines, consumables) {
-  machines.forEach(m => { m.consumables = []; });
-  consumables.forEach(c => {
-    if (!c.name) return;
+function mapSharePointLubrication(item) {
+  const m = extractLookupMachine(item);
+  const rawCode = extractText(item.CodigoLubricante, '').toUpperCase();
+  return {
+    id: item.ID || item.Id || '',
+    punto: Number(item.Punto) || 0,
+    componente: extractText(item.Title || item.Componente, ''),
+    subunidad: extractText(item.Subunidad, ''),
+    codigoLub: rawCode,
+    cantidad: extractText(item.Cantidad, ''),
+    frecuencia: extractText(item.Frecuencia, ''),
+    herramienta: extractText(item.Herramienta, ''),
+    fotoUrl: extractText(item.FotoURL, ''),
+    machineSpId: m.spId,
+    machineName: m.name
+  };
+}
+
+function linkItemsToMachines(machines, list, propName) {
+  machines.forEach(m => { m[propName] = []; });
+  list.forEach(entry => {
     let target = null;
-    if (c.machineSpId) {
-      target = machines.find(m => m.spId === c.machineSpId);
-    }
-    if (!target && c.machineName) {
-      target = machines.find(m => normalize(m.name) === normalize(c.machineName));
-    }
-    if (target) target.consumables.push(c);
+    if (entry.machineSpId) target = machines.find(m => m.spId === entry.machineSpId);
+    if (!target && entry.machineName) target = machines.find(m => normalize(m.name) === normalize(entry.machineName));
+    if (target) target[propName].push(entry);
   });
 }
 
@@ -690,18 +1145,18 @@ async function fetchAppData() {
 }
 
 function processLiveData(liveData) {
-  const machines = Array.isArray(liveData.machines)
-    ? liveData.machines.map(mapSharePointMachine).filter(m => m.name)
-    : [];
-  const users = Array.isArray(liveData.users)
-    ? liveData.users.map(mapSharePointUser).filter(u => u.name)
-    : FALLBACK_USERS;
-  const consumables = Array.isArray(liveData.consumables)
-    ? liveData.consumables.map(mapSharePointConsumable).filter(c => c.name)
-    : [];
+  const machines = Array.isArray(liveData.machines) ? liveData.machines.map(mapSharePointMachine).filter(m => m.name) : [];
+  const users = Array.isArray(liveData.users) ? liveData.users.map(mapSharePointUser).filter(u => u.name) : FALLBACK_USERS;
+  const consumables = Array.isArray(liveData.consumables) ? liveData.consumables.map(mapSharePointConsumable).filter(c => c.name) : [];
+  const repuestos = Array.isArray(liveData.repuestos) ? liveData.repuestos.map(mapSharePointRepuesto).filter(r => r.name) : [];
+  const lubrication = Array.isArray(liveData.lubrication) ? liveData.lubrication.map(mapSharePointLubrication).filter(l => l.componente) : [];
 
-  attachConsumablesToMachines(machines, consumables);
-  appData = { machines, users, consumables };
+  linkItemsToMachines(machines, consumables, 'consumables');
+  linkItemsToMachines(machines, repuestos, 'repuestos');
+  linkItemsToMachines(machines, lubrication, 'lubrication');
+  machines.forEach(m => m.lubrication.sort((a, b) => a.punto - b.punto));
+
+  appData = { machines, users, consumables, repuestos, lubrication };
   usingFallback = false;
 }
 
@@ -712,7 +1167,7 @@ async function refreshLiveData() {
     const liveData = await fetchAppData();
     processLiveData(liveData);
     buildAdminView();
-    showToast(`Actualizado (${appData.machines.length} equipos · ${appData.consumables.length} repuestos)`);
+    showToast(`Actualizado (${appData.machines.length} equipos)`);
   } catch (e) {
     showBanner('No se pudo actualizar desde SharePoint: ' + e.message);
   } finally {
@@ -724,7 +1179,7 @@ async function refreshLiveData() {
 // INIT
 // ----------------------------------------------------------------
 async function init() {
-  setLoadingProgress(25, 'Cargando equipos y repuestos...');
+  setLoadingProgress(25, 'Sincronizando con SharePoint...');
 
   try {
     const liveData = await fetchAppData();
@@ -734,15 +1189,15 @@ async function init() {
       throw new Error('Respuesta incompleta del servidor');
     }
   } catch (e) {
-    showBanner('Sin conexión al servidor SharePoint. Verifica tu internet. (' + e.message + ')');
-    appData = { machines: [], users: FALLBACK_USERS, consumables: [] };
+    showBanner('Sin conexión a SharePoint. Verifica tu internet. (' + e.message + ')');
+    appData = { machines: [], users: FALLBACK_USERS, consumables: [], repuestos: [], lubrication: [] };
     usingFallback = true;
   }
 
-  setLoadingProgress(75, 'Preparando interfaz...');
+  setLoadingProgress(75, 'Preparando portal...');
   buildLoginDropdown();
   document.getElementById('data-source-indicator').textContent =
-    usingFallback ? '⚠ Sin conexión a SharePoint' : `✓ Conectado · ${appData.machines.length} equipos cargados`;
+    usingFallback ? '⚠ Sin conexión a SharePoint' : `✓ Conectado · ${appData.machines.length} equipos`;
 
   try {
     const saved = localStorage.getItem('mto_planta_user');
@@ -774,18 +1229,17 @@ async function init() {
         showView('view-login');
       }
     }
-  }, 300);
+  }, 280);
 }
 
 // ----------------------------------------------------------------
-// LOGIN & SESSION
+// LOGIN, HOME & ROUTING
 // ----------------------------------------------------------------
 function buildLoginDropdown() {
   const sel = document.getElementById('login-name');
   if (!sel) return;
   sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
-  const sorted = [...appData.users].sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  sorted.forEach(u => {
+  [...appData.users].sort((a, b) => a.name.localeCompare(b.name, 'es')).forEach(u => {
     const opt = document.createElement('option');
     opt.value = u.name;
     opt.textContent = u.name;
@@ -839,20 +1293,35 @@ function findMachineByParams(sapParam, idParam) {
 }
 
 function afterLogin(sapParam, idParam) {
+  // If user arrived by scanning a QR code -> go straight to that machine!
   const directMachine = findMachineByParams(sapParam, idParam);
-  if (currentUser.isAdmin) {
+  if (directMachine) {
+    if (currentUser.isAdmin) buildAdminView();
+    openDetail(directMachine);
+    return;
+  }
+  // Otherwise -> open Main Menu (Hub)
+  openHome();
+}
+
+function openHome() {
+  if (!currentUser) { showView('view-login'); return; }
+  const firstName = currentUser.name.split(' ')[0];
+  document.getElementById('home-user-name').textContent = currentUser.name;
+  document.getElementById('home-user-role').textContent = currentUser.isAdmin ? 'Administrador' : 'Técnico de Planta';
+  document.getElementById('home-greeting').textContent = `Hola, ${firstName}`;
+  document.getElementById('home-machines-cta').textContent = currentUser.isAdmin
+    ? `Abrir catálogo (${appData.machines.length} equipos)`
+    : 'Consultar equipo por código QR';
+  showView('view-home');
+}
+
+function openMachinesModule() {
+  if (currentUser && currentUser.isAdmin) {
     buildAdminView();
-    if (directMachine) {
-      openDetail(directMachine, 'view-admin');
-      return;
-    }
     showView('view-admin');
   } else {
-    document.getElementById('scan-user-name').textContent = currentUser.name.split(' ')[0];
-    if (directMachine) {
-      openDetail(directMachine, 'view-scan');
-      return;
-    }
+    document.getElementById('scan-user-name').textContent = currentUser ? currentUser.name.split(' ')[0] : '';
     showView('view-scan');
   }
 }
@@ -868,7 +1337,7 @@ function handleLogout() {
 }
 
 // ----------------------------------------------------------------
-// QR SCANNER (MOBILE PHOTO)
+// QR SCANNER (FALLBACK PHOTO)
 // ----------------------------------------------------------------
 async function handleQrFile(event) {
   const file = event.target.files[0];
@@ -885,7 +1354,7 @@ async function handleQrFile(event) {
     handleQrResult(result);
   } catch (e) {
     loadEl.classList.add('hidden');
-    errEl.textContent = 'No se pudo leer el QR. Asegúrate de enfocar bien el código con buena luz.';
+    errEl.textContent = 'No se pudo leer el QR. Asegúrate de enfocar bien el código.';
     errEl.classList.remove('hidden');
   }
   event.target.value = '';
@@ -903,21 +1372,25 @@ function handleQrResult(text) {
   }
 
   if (machine) {
-    openDetail(machine, 'view-scan');
+    openDetail(machine);
   } else {
     const errEl = document.getElementById('scan-error');
-    errEl.textContent = 'Equipo no encontrado en la base de datos. Código leído: ' + text;
+    errEl.textContent = 'Equipo no encontrado. Código leído: ' + text;
     errEl.classList.remove('hidden');
   }
 }
 
 // ----------------------------------------------------------------
-// MACHINE DETAIL VIEW
+// MACHINE DETAIL VIEW (4 TABS)
 // ----------------------------------------------------------------
-function openDetail(machine, fromView) {
+function openDetail(machine) {
   if (!machine) return;
   currentMachine = machine;
-  previousView = fromView;
+
+  const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+  // Admin sees back-to-catalog arrow; Tech does NOT see back-to-scan button
+  document.getElementById('detail-back-admin-btn').classList.toggle('hidden', !isAdmin);
+  document.getElementById('detail-qr-section').classList.toggle('hidden', !isAdmin);
 
   document.getElementById('detail-header-name').textContent = machine.name;
   document.getElementById('detail-name').textContent = machine.name;
@@ -929,57 +1402,59 @@ function openDetail(machine, fromView) {
   const brandModel = [machine.brand, machine.model].filter(v => isValidSpec(v)).join(' · ');
   document.getElementById('detail-brand-model').textContent = brandModel || 'Sin marca / modelo registrado';
 
-  // "Otro QR" button for technicians
-  document.getElementById('detail-scan-another-btn').classList.toggle('hidden', Boolean(currentUser && currentUser.isAdmin));
-
-  // Technical Specs Grid
+  // Tab 1: Specs & PDFs
   renderSpecs(machine);
+  renderDocs(machine);
 
-  // Documents & Lubrication
-  setDocButton('btn-manual-op',       machine.manualOp);
-  setDocButton('btn-manual-despiece', machine.manualDespiece);
-  setDocButton('btn-planos',          machine.planos);
-  setDocButton('btn-lubricacion',     machine.rutaLubricacion);
+  // Tab 2: Repuestos (by System)
+  const repCount = (machine.repuestos || []).length;
+  document.getElementById('repuestos-count').textContent = repCount;
+  document.getElementById('repuestos-search-wrap').classList.toggle('hidden', repCount === 0);
+  document.getElementById('repuestos-search').value = '';
+  renderRepuestos();
 
-  const lubSummaryEl = document.getElementById('detail-lub-summary');
-  if (isValidSpec(machine.lubricantesResumen)) {
-    document.getElementById('detail-lub-summary-text').textContent = machine.lubricantesResumen;
-    lubSummaryEl.classList.remove('hidden');
-  } else {
-    lubSummaryEl.classList.add('hidden');
-  }
+  // Tab 3: Consumibles
+  const consCount = (machine.consumables || []).length;
+  document.getElementById('consumables-count').textContent = consCount;
+  document.getElementById('consumables-search-wrap').classList.toggle('hidden', consCount === 0);
+  document.getElementById('consumables-search').value = '';
+  renderConsumables();
 
-  // Consumables (BOM)
-  setupConsumablesSection(machine.consumables || []);
+  // Tab 4: Lubricación
+  setupLubricationTab(machine);
 
-  // Admin Print QR
-  document.getElementById('detail-qr-section').classList.toggle('hidden', !(currentUser && currentUser.isAdmin));
-
+  switchMachineTab('ficha');
   showView('view-detail');
+}
+
+function switchMachineTab(tab) {
+  ['ficha', 'repuestos', 'consumibles', 'lubricacion'].forEach(t => {
+    document.getElementById('mtab-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('mtab-btn-' + t).classList.toggle('active', t === tab);
+  });
+  safeIcons();
 }
 
 function renderSpecs(machine) {
   const specs = [
-    { label: 'Voltaje',    value: machine.voltaje,                icon: 'zap' },
-    { label: 'Corriente',  value: machine.corriente,              icon: 'activity' },
+    { label: 'Voltaje',    value: machine.voltaje,                 icon: 'zap' },
+    { label: 'Corriente',  value: machine.corriente,               icon: 'activity' },
     { label: 'Potencia',   value: formatPower(machine.potenciaKW), icon: 'gauge' },
-    { label: 'Fases',      value: machine.fases,                  icon: 'git-fork' },
-    { label: 'Frecuencia', value: machine.frecuencia,             icon: 'radio' },
-    { label: 'N° Serie',   value: machine.serie,                  icon: 'hash' }
+    { label: 'Fases',      value: machine.fases,                   icon: 'git-fork' },
+    { label: 'Frecuencia', value: machine.frecuencia,              icon: 'radio' },
+    { label: 'N° Serie',   value: machine.serie,                   icon: 'hash' }
   ].filter(s => isValidSpec(s.value));
 
   const section = document.getElementById('detail-specs-section');
   const grid = document.getElementById('detail-specs-grid');
-
   if (specs.length === 0) {
     section.classList.add('hidden');
     grid.innerHTML = '';
     return;
   }
-
   section.classList.remove('hidden');
   grid.innerHTML = specs.map(s => `
-    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between">
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
       <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
         <i data-lucide="${s.icon}" class="w-3.5 h-3.5 text-brand"></i>
         <span>${s.label}</span>
@@ -989,80 +1464,140 @@ function renderSpecs(machine) {
   `).join('');
 }
 
-function setDocButton(btnId, url) {
-  const btn = document.getElementById(btnId);
-  const statusEl = btn.querySelector('.doc-status');
-  if (url && url.trim() !== '') {
-    btn.href = url.trim();
-    btn.classList.remove('opacity-45', 'pointer-events-none', 'grayscale');
-    if (statusEl) {
-      statusEl.textContent = 'Abrir PDF';
-      statusEl.className = 'doc-status text-xs text-emerald-600 font-semibold mt-0.5';
+function renderDocs(machine) {
+  const docs = [
+    { title: 'Manual de Operación', url: machine.manualOp,       icon: 'book-open', bg: 'bg-red-100 text-brand' },
+    { title: 'Manual de Despiece',  url: machine.manualDespiece, icon: 'wrench',    bg: 'bg-blue-100 text-blue-700' },
+    { title: 'Planos Eléctricos',   url: machine.planos,         icon: 'zap',       bg: 'bg-amber-100 text-amber-700' }
+  ];
+
+  const container = document.getElementById('detail-docs-list');
+  container.innerHTML = docs.map(d => {
+    const avail = Boolean(d.url && d.url.trim() !== '');
+    if (!avail) {
+      return `
+        <div class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 opacity-50 grayscale">
+          <div class="w-10 h-10 rounded-xl ${d.bg} flex items-center justify-center flex-shrink-0">
+            <i data-lucide="${d.icon}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-slate-800 font-bold text-sm">${d.title}</div>
+            <div class="text-xs text-slate-400 font-medium">No disponible</div>
+          </div>
+        </div>`;
     }
-  } else {
-    btn.href = '#';
-    btn.classList.add('opacity-45', 'pointer-events-none', 'grayscale');
-    if (statusEl) {
-      statusEl.textContent = 'No disponible';
-      statusEl.className = 'doc-status text-xs text-slate-400 font-medium mt-0.5';
-    }
-  }
+    const dlUrl = getDirectDownloadUrl(d.url.trim());
+    return `
+      <div class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-colors">
+        <a href="${escapeHtml(d.url.trim())}" target="_blank" rel="noopener" class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-xl ${d.bg} flex items-center justify-center flex-shrink-0">
+            <i data-lucide="${d.icon}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-slate-900 font-bold text-sm leading-tight">${d.title}</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
+              Abrir PDF <i data-lucide="external-link" class="w-3 h-3"></i>
+            </div>
+          </div>
+        </a>
+        <a href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener" title="Descargar PDF al celular"
+          class="flex-shrink-0 bg-white hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Bajar</span>
+        </a>
+      </div>`;
+  }).join('');
 }
 
-function setupConsumablesSection(items) {
-  activeSystemFilter = 'TODOS';
-  const countEl = document.getElementById('consumables-count');
-  const controlsEl = document.getElementById('consumables-controls');
-  const searchEl = document.getElementById('consumables-search');
-  const sysEl = document.getElementById('consumables-system-filters');
-
-  countEl.textContent = items.length;
-  if (searchEl) searchEl.value = '';
+// ----------------------------------------------------------------
+// TAB 2: REPUESTOS (ACCORDION BY SYSTEM)
+// ----------------------------------------------------------------
+function renderRepuestos() {
+  const items = (currentMachine && currentMachine.repuestos) ? currentMachine.repuestos : [];
+  const q = normalize(document.getElementById('repuestos-search')?.value || '');
+  const container = document.getElementById('repuestos-accordion');
 
   if (items.length === 0) {
-    controlsEl.classList.add('hidden');
-    document.getElementById('consumables-list').innerHTML = `
-      <div class="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-        <p class="text-slate-500 text-xs sm:text-sm font-medium">Sin repuestos o consumibles registrados aún.</p>
+    container.innerHTML = `
+      <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+        <p class="text-slate-500 text-xs sm:text-sm font-medium">Sin repuestos registrados aún para este equipo.</p>
       </div>`;
     return;
   }
 
-  controlsEl.classList.remove('hidden');
-  const systems = ['TODOS', ...new Set(items.map(c => c.sistema || 'General'))];
-  sysEl.innerHTML = '';
-  if (systems.length > 2) {
-    systems.forEach(sys => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.sys = sys;
-      btn.textContent = sys;
-      btn.className = 'pill-btn flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-slate-100 text-slate-600' +
-        (sys === 'TODOS' ? ' active' : '');
-      btn.onclick = () => {
-        activeSystemFilter = sys;
-        sysEl.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.sys === sys));
-        renderFilteredConsumables();
-      };
-      sysEl.appendChild(btn);
-    });
+  const filtered = items.filter(r =>
+    !q || normalize(r.name).includes(q) || normalize(r.sap).includes(q) || normalize(r.sistema).includes(q)
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="text-slate-400 text-xs text-center py-6">No hay repuestos que coincidan con la búsqueda.</p>';
+    return;
   }
 
-  renderFilteredConsumables();
-}
-
-function renderFilteredConsumables() {
-  const items = (currentMachine && currentMachine.consumables) ? currentMachine.consumables : [];
-  const q = normalize(document.getElementById('consumables-search')?.value || '');
-  const filtered = items.filter(c => {
-    const matchSys = activeSystemFilter === 'TODOS' || (c.sistema || 'General') === activeSystemFilter;
-    const matchQ = !q || normalize(c.name).includes(q) || normalize(c.sap).includes(q) || normalize(c.sistema).includes(q);
-    return matchSys && matchQ;
+  // Group by Sistema
+  const groups = {};
+  filtered.forEach(r => {
+    const sys = r.sistema || 'General';
+    if (!groups[sys]) groups[sys] = [];
+    groups[sys].push(r);
   });
 
+  const sortedSystems = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'es'));
+  container.innerHTML = sortedSystems.map((sys, idx) => {
+    const list = groups[sys];
+    const openByDefault = idx === 0 || q.length > 0;
+    return `
+      <details ${openByDefault ? 'open' : ''} class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+        <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between bg-slate-100/80 hover:bg-slate-100 select-none">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-brand"></span>
+            <span class="font-bold text-slate-900 text-sm">${escapeHtml(sys)}</span>
+            <span class="text-[11px] font-bold bg-white text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full">${list.length}</span>
+          </div>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform"></i>
+        </summary>
+        <div class="p-2.5 space-y-2 bg-white">
+          ${list.map(r => {
+            const hasSap = r.sap && r.sap !== '-';
+            return `
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(r.name)}</div>
+                  ${hasSap ? `<span class="inline-block mt-1 text-[11px] font-mono font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">SAP ${escapeHtml(r.sap)}</span>` : ''}
+                </div>
+                ${hasSap ? `
+                  <button onclick="copyText('${escapeHtml(r.sap)}', 'SAP repuesto')"
+                    class="flex-shrink-0 bg-white hover:bg-brand hover:text-white text-slate-600 border border-slate-300 hover:border-brand px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Copiar</span>
+                  </button>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+      </details>`;
+  }).join('');
+  safeIcons();
+}
+
+// ----------------------------------------------------------------
+// TAB 3: CONSUMIBLES
+// ----------------------------------------------------------------
+function renderConsumables() {
+  const items = (currentMachine && currentMachine.consumables) ? currentMachine.consumables : [];
+  const q = normalize(document.getElementById('consumables-search')?.value || '');
   const listEl = document.getElementById('consumables-list');
+
+  if (items.length === 0) {
+    listEl.innerHTML = `
+      <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+        <p class="text-slate-500 text-xs sm:text-sm font-medium">Sin consumibles registrados aún para este equipo.</p>
+      </div>`;
+    return;
+  }
+
+  const filtered = items.filter(c => !q || normalize(c.name).includes(q) || normalize(c.sap).includes(q));
   if (filtered.length === 0) {
-    listEl.innerHTML = '<p class="text-slate-400 text-xs text-center py-5">No hay repuestos que coincidan con la búsqueda.</p>';
+    listEl.innerHTML = '<p class="text-slate-400 text-xs text-center py-6">No hay consumibles que coincidan.</p>';
     return;
   }
 
@@ -1072,15 +1607,10 @@ function renderFilteredConsumables() {
       <div class="bg-slate-50 hover:bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3 transition-colors">
         <div class="min-w-0 flex-1">
           <div class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(c.name)}</div>
-          <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span class="text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 px-2 py-0.5 rounded-md">
-              ${escapeHtml(c.sistema || 'General')}
-            </span>
-            ${hasSap ? `<span class="text-[11px] font-mono font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">SAP ${escapeHtml(c.sap)}</span>` : ''}
-          </div>
+          ${hasSap ? `<span class="inline-block mt-1 text-[11px] font-mono font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">SAP ${escapeHtml(c.sap)}</span>` : ''}
         </div>
         ${hasSap ? `
-          <button onclick="copyText('${escapeHtml(c.sap)}', 'SAP repuesto')"
+          <button onclick="copyText('${escapeHtml(c.sap)}', 'SAP consumible')"
             class="flex-shrink-0 bg-white hover:bg-brand hover:text-white text-slate-600 border border-slate-300 hover:border-brand px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Copiar</span>
@@ -1090,15 +1620,210 @@ function renderFilteredConsumables() {
   safeIcons();
 }
 
-function goBack() {
-  showView(previousView === 'view-admin' ? 'view-admin' : 'view-scan');
+// ----------------------------------------------------------------
+// TAB 4: LUBRICACIÓN (PUNTOS + LUBRICANTES + LEYENDA)
+// ----------------------------------------------------------------
+function setupLubricationTab(machine) {
+  activeLubFreq = 'TODAS';
+  const points = machine.lubrication || [];
+  document.getElementById('lub-points-count').textContent = points.length;
+
+  // Deduce unique lubricants used by this machine
+  const usedCodes = [...new Set(points.map(p => p.codigoLub).filter(Boolean))];
+  document.getElementById('lub-used-count').textContent = usedCodes.length;
+
+  // Optional PDF link
+  const pdfWrap = document.getElementById('lub-pdf-fallback');
+  if (machine.rutaLubricacion && machine.rutaLubricacion.trim() !== '') {
+    document.getElementById('lub-pdf-link').href = machine.rutaLubricacion.trim();
+    pdfWrap.classList.remove('hidden');
+  } else {
+    pdfWrap.classList.add('hidden');
+  }
+
+  // Frequency pills
+  const freqEl = document.getElementById('lub-freq-filters');
+  freqEl.innerHTML = '';
+  const freqs = [...new Set(points.map(p => p.frecuencia).filter(Boolean))];
+  if (freqs.length > 1) {
+    ['TODAS', ...freqs].forEach(f => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.freq = f;
+      btn.textContent = f === 'TODAS' ? 'Todas' : f;
+      btn.className = 'pill-btn flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700' +
+        (f === 'TODAS' ? ' active' : '');
+      btn.onclick = () => {
+        activeLubFreq = f;
+        freqEl.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.freq === f));
+        renderLubPoints(points);
+      };
+      freqEl.appendChild(btn);
+    });
+  }
+
+  renderLubPoints(points);
+  renderLubUsed(usedCodes, machine.lubricantesResumen);
+  switchLubSubtab('puntos');
+}
+
+function switchLubSubtab(sub) {
+  ['puntos', 'lubricantes', 'leyenda'].forEach(s => {
+    document.getElementById('lsub-' + s).classList.toggle('hidden', s !== sub);
+    document.getElementById('lsub-btn-' + s).classList.toggle('active', s === sub);
+  });
+  safeIcons();
+}
+
+function renderLubPoints(points) {
+  const container = document.getElementById('lub-points-list');
+  if (!points || points.length === 0) {
+    container.innerHTML = `
+      <div class="bg-white text-center py-8 px-4 rounded-2xl border border-dashed border-slate-300">
+        <p class="text-slate-500 text-sm font-semibold">Sin puntos de lubricación registrados aún.</p>
+        <p class="text-slate-400 text-xs mt-1">Puedes consultar la pestaña "Leyenda" para ver el estándar visual de planta.</p>
+      </div>`;
+    return;
+  }
+
+  const filtered = activeLubFreq === 'TODAS' ? points : points.filter(p => p.frecuencia === activeLubFreq);
+  container.innerHTML = filtered.map(p => {
+    const f = getFreqStyle(p.frecuencia);
+    const lub = LUBRICANT_MASTER[p.codigoLub] || null;
+    const cStyle = lub ? (COLOR_HEX[lub.color] || COLOR_HEX.gray) : COLOR_HEX.gray;
+    const ptLabel = p.punto ? `P${String(p.punto).padStart(2, '0')}` : 'PUNTO';
+
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" style="border-left: 6px solid ${f.bg};">
+        <div class="p-4">
+          <!-- Top row: Point # + Frequency badge -->
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black text-slate-900 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">${ptLabel}</span>
+                ${p.subunidad ? `<span class="text-[11px] font-semibold text-slate-500">${escapeHtml(p.subunidad)}</span>` : ''}
+              </div>
+              <h4 class="text-slate-900 font-extrabold text-base mt-1 leading-snug">${escapeHtml(p.componente)}</h4>
+            </div>
+            <span class="flex-shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm" style="background:${f.bg}; color:${f.text};">
+              ${f.short} · ${escapeHtml(f.label)}
+            </span>
+          </div>
+
+          <!-- Lubricant visual strip -->
+          <div class="mt-3 p-2.5 rounded-xl border ${cStyle.bg} ${cStyle.border} flex items-center gap-3">
+            ${lub ? renderLubShapeSvg(lub.shape, lub.color, 34) : ''}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black ${cStyle.text}">${escapeHtml(lub ? lub.visual : (p.codigoLub || 'Sin código'))}</span>
+                <span class="text-[11px] font-semibold text-slate-500">(${escapeHtml(p.codigoLub || '—')})</span>
+                ${lub && lub.nsf ? `<span class="text-[10px] font-bold bg-white/80 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">NSF ${escapeHtml(lub.nsf)}</span>` : ''}
+              </div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                ${lub ? escapeHtml(`${lub.brand} ${lub.product}`) : 'Consultar matriz de lubricantes'}
+              </div>
+            </div>
+          </div>
+
+          <!-- Application details -->
+          <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Cantidad</div>
+              <div class="text-slate-800 font-semibold mt-0.5">${escapeHtml(p.cantidad || '—')}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Herramienta</div>
+              <div class="text-slate-800 font-semibold mt-0.5">${escapeHtml(p.herramienta || '—')}</div>
+            </div>
+          </div>
+
+          <!-- Optional Photo thumbnail -->
+          ${p.fotoUrl ? `
+            <div class="mt-3">
+              <button type="button" onclick="openLightbox('${escapeHtml(p.fotoUrl)}', '${ptLabel} · ${escapeHtml(p.componente)}', '${escapeHtml(p.subunidad)}')"
+                class="w-full group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center gap-3 p-2 hover:border-brand transition-colors text-left">
+                <img src="${escapeHtml(getEmbedImageUrl(p.fotoUrl))}" alt="${escapeHtml(p.componente)}"
+                  class="w-16 h-12 object-cover rounded-lg flex-shrink-0 bg-slate-200"
+                  onerror="this.style.display='none'" />
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-slate-800 group-hover:text-brand">Ver foto del punto</div>
+                  <div class="text-[11px] text-slate-500">Toca para ampliar en pantalla completa</div>
+                </div>
+                <i data-lucide="zoom-in" class="w-4 h-4 text-slate-400 mr-1 flex-shrink-0"></i>
+              </button>
+            </div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+  safeIcons();
+}
+
+function renderLubUsed(usedCodes, resumenTexto) {
+  const container = document.getElementById('lub-used-list');
+  if (usedCodes.length === 0 && !isValidSpec(resumenTexto)) {
+    container.innerHTML = `
+      <div class="bg-white text-center py-8 px-4 rounded-2xl border border-dashed border-slate-300">
+        <p class="text-slate-500 text-sm font-semibold">No hay lubricantes asignados aún a este equipo.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  if (isValidSpec(resumenTexto)) {
+    html += `
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900">
+        <strong>Resumen:</strong> ${escapeHtml(resumenTexto)}
+      </div>`;
+  }
+
+  html += usedCodes.map(code => {
+    const lub = LUBRICANT_MASTER[code];
+    if (!lub) {
+      return `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-sm font-bold text-slate-800">${escapeHtml(code)}</div>`;
+    }
+    const cStyle = COLOR_HEX[lub.color] || COLOR_HEX.gray;
+    const hasSap = lub.sap && normalize(lub.sap) !== 'pendiente';
+    return `
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-start gap-3">
+          ${renderLubShapeSvg(lub.shape, lub.color, 42)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-black px-2 py-0.5 rounded-md ${cStyle.bg} ${cStyle.text} border ${cStyle.border}">${escapeHtml(lub.visual)}</span>
+              <span class="text-xs font-bold text-slate-500">${escapeHtml(lub.code)}</span>
+              <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">NSF ${escapeHtml(lub.nsf)}</span>
+            </div>
+            <div class="text-slate-900 font-extrabold text-base mt-1">${escapeHtml(lub.brand)} · ${escapeHtml(lub.product)}</div>
+            <p class="text-slate-600 text-xs mt-1 leading-relaxed"><strong>Aplicación:</strong> ${escapeHtml(lub.app)}</p>
+
+            ${lub.noMix ? `
+              <div class="mt-2 bg-red-50 border border-red-200 text-red-800 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
+                <i data-lucide="alert-octagon" class="w-3.5 h-3.5 text-brand flex-shrink-0"></i>
+                <span>${escapeHtml(lub.noMix)}</span>
+              </div>` : ''}
+
+            ${hasSap ? `
+              <div class="mt-2.5 flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">SAP ${escapeHtml(lub.sap)}</span>
+                <button onclick="copyText('${escapeHtml(lub.sap)}', 'SAP lubricante')"
+                  class="text-xs font-semibold text-slate-600 hover:text-brand flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copiar
+                </button>
+              </div>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  container.innerHTML = html;
+  safeIcons();
 }
 
 // ----------------------------------------------------------------
 // ADMIN CATALOG VIEW
 // ----------------------------------------------------------------
 function hasAnyDoc(m) {
-  return Boolean(m.manualOp || m.manualDespiece || m.planos || m.rutaLubricacion);
+  return Boolean(m.manualOp || m.manualDespiece || m.planos);
 }
 
 function buildAdminView() {
@@ -1108,27 +1833,25 @@ function buildAdminView() {
   const total = appData.machines.length;
   const withDocs = appData.machines.filter(hasAnyDoc).length;
   const missingDocs = total - withDocs;
-  const totalConsumables = appData.consumables.length;
+  const withLub = appData.machines.filter(m => (m.lubrication || []).length > 0).length;
 
-  const statsEl = document.getElementById('admin-stats');
-  statsEl.innerHTML = `
+  document.getElementById('admin-stats').innerHTML = `
     <span class="bg-slate-100 text-slate-700 border border-slate-200 font-semibold px-2.5 py-1 rounded-lg">${total} equipos</span>
-    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-2.5 py-1 rounded-lg">${withDocs} con docs</span>
-    <span class="bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2.5 py-1 rounded-lg">${totalConsumables} repuestos</span>
+    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-2.5 py-1 rounded-lg">${withDocs} con PDF</span>
+    <span class="bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2.5 py-1 rounded-lg">${withLub} con lubricación</span>
     ${missingDocs > 0 ? `
       <button id="btn-missing-docs" onclick="toggleMissingDocs()"
         class="ml-auto bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold px-2.5 py-1 rounded-lg transition-colors">
-        Sin docs (${missingDocs})
+        Sin PDF (${missingDocs})
       </button>` : ''}
   `;
 
   const uniqueAreas = [...new Set(appData.machines.map(m => String(m.area || 'PLANTA').trim()).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'es'));
-  const areas = ['TODAS', ...uniqueAreas];
   const filtersEl = document.getElementById('area-filters');
   filtersEl.innerHTML = '';
 
-  areas.forEach(area => {
+  ['TODAS', ...uniqueAreas].forEach(area => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.area = area;
@@ -1156,25 +1879,27 @@ function toggleMissingDocs() {
 
 function setAreaFilter(area) {
   activeAreaFilter = area;
-  document.querySelectorAll('#area-filters .pill-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.area === area);
-  });
+  document.querySelectorAll('#area-filters .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.area === area));
   filterMachines();
 }
 
 function filterMachines() {
-  const searchEl = document.getElementById('admin-search');
-  const q = normalize(searchEl ? searchEl.value : '');
+  const q = normalize(document.getElementById('admin-search')?.value || '');
   const filtered = appData.machines.filter(m => {
     const matchArea = activeAreaFilter === 'TODAS' || m.area === activeAreaFilter;
     const matchDocs = !onlyMissingDocs || !hasAnyDoc(m);
-    const matchSearch = !q ||
-      normalize(m.name).includes(q) ||
-      normalize(m.sap).includes(q) ||
-      normalize(m.brand).includes(q) ||
-      normalize(m.serie).includes(q);
+    const matchSearch = !q || normalize(m.name).includes(q) || normalize(m.sap).includes(q) || normalize(m.brand).includes(q) || normalize(m.serie).includes(q);
     return matchArea && matchDocs && matchSearch;
   });
+  currentFilteredMachines = filtered;
+
+  // Update QR print button label
+  const lbl = document.getElementById('btn-print-qr-label');
+  if (lbl) {
+    lbl.textContent = (activeAreaFilter === 'TODAS' && !q && !onlyMissingDocs)
+      ? `QR Todos (${filtered.length})`
+      : `QR Filtrados (${filtered.length})`;
+  }
   renderAdminGrid(filtered);
 }
 
@@ -1189,23 +1914,22 @@ function renderAdminGrid(machines) {
   empty.classList.add('hidden');
   grid.innerHTML = machines.map(m => {
     const docsCount = [m.manualOp, m.manualDespiece, m.planos].filter(Boolean).length;
-    const hasLub = Boolean(m.rutaLubricacion);
+    const lubCount = (m.lubrication || []).length;
+    const repCount = (m.repuestos || []).length;
     const consCount = (m.consumables || []).length;
     const brandModel = [m.brand, m.model].filter(v => isValidSpec(v)).join(' · ');
 
     return `
-      <div onclick="openDetail(appData.machines.find(x=>x.id==='${escapeHtml(m.id)}'), 'view-admin')"
+      <div onclick="openDetail(appData.machines.find(x=>x.id==='${escapeHtml(m.id)}'))"
         class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-brand hover:shadow-md cursor-pointer transition-all flex flex-col justify-between">
-        <div>
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-slate-900 font-bold text-sm leading-snug">${escapeHtml(m.name)}</div>
-              <div class="text-slate-500 text-xs mt-0.5 truncate">${escapeHtml(brandModel || '—')}</div>
-            </div>
-            <span class="flex-shrink-0 text-[11px] font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-full whitespace-nowrap">
-              ${escapeHtml(m.sap !== '-' ? m.sap : 'S/N')}
-            </span>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-slate-900 font-bold text-sm leading-snug">${escapeHtml(m.name)}</div>
+            <div class="text-slate-500 text-xs mt-0.5 truncate">${escapeHtml(brandModel || '—')}</div>
           </div>
+          <span class="flex-shrink-0 text-[11px] font-bold text-brand bg-red-50 border border-red-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+            ${escapeHtml(m.sap !== '-' ? m.sap : 'S/N')}
+          </span>
         </div>
 
         <div class="flex items-center gap-1.5 mt-3.5 pt-2.5 border-t border-slate-100 flex-wrap">
@@ -1213,15 +1937,16 @@ function renderAdminGrid(machines) {
           ${docsCount > 0
             ? `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">${docsCount} PDF</span>`
             : `<span class="text-[11px] font-medium text-slate-400">Sin PDF</span>`}
-          ${hasLub ? `<span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">Lubric.</span>` : ''}
-          ${consCount > 0 ? `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">${consCount} rep.</span>` : ''}
+          ${lubCount > 0 ? `<span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">${lubCount} lub.</span>` : ''}
+          ${repCount > 0 ? `<span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">${repCount} rep.</span>` : ''}
+          ${consCount > 0 ? `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">${consCount} cons.</span>` : ''}
         </div>
       </div>`;
   }).join('');
 }
 
 // ----------------------------------------------------------------
-// QR PRINT
+// QR PRINT (A4 CLEAN 3x3 GRID — ZERO OVERLAP)
 // ----------------------------------------------------------------
 function buildQrUrl(machine) {
   const base = (CONFIG.APP_URL && CONFIG.APP_URL !== 'TU_URL_DE_APP_AQUI')
@@ -1237,63 +1962,77 @@ function buildQrUrl(machine) {
 function generateQrCardHtml(machine, containerId) {
   return `
     <div class="qr-card">
-      <div class="qr-brand">Mantenimiento · Planta</div>
-      <div class="qr-sub">Conoce a tu Equipo</div>
-      <div id="${containerId}" style="width:128px;height:128px;"></div>
-      <div class="eq-name">${escapeHtml(machine.name)}</div>
-      <div class="eq-area">${escapeHtml(machine.area)}</div>
-      ${machine.sap && machine.sap !== '-' ? `<div class="eq-sap">SAP: ${escapeHtml(machine.sap)}</div>` : ''}
+      <div>
+        <div class="qr-brand">Mantenimiento · Planta</div>
+        <div class="qr-sub">Conoce a tu Equipo</div>
+      </div>
+      <div id="${containerId}" class="qr-box"></div>
+      <div class="w-full flex flex-col items-center">
+        <div class="eq-name">${escapeHtml(machine.name)}</div>
+        <div class="eq-area">${escapeHtml(machine.area)}</div>
+        ${machine.sap && machine.sap !== '-' ? `<div class="eq-sap">SAP: ${escapeHtml(machine.sap)}</div>` : ''}
+      </div>
     </div>`;
 }
 
-function printSingleQr(machine) {
+function openPrintModalWith(machines) {
+  if (!machines || machines.length === 0) {
+    showToast('No hay equipos para imprimir');
+    return;
+  }
+  currentPrintMachines = machines;
   const previewEl = document.getElementById('print-preview-content');
-  const id = 'qr-' + machine.id;
-  previewEl.innerHTML = '<div class="flex justify-center">' + generateQrCardHtml(machine, id) + '</div>';
-  document.getElementById('print-modal').classList.remove('hidden');
-  safeIcons();
-  setTimeout(() => {
-    const el = document.getElementById(id);
-    if (el && window.QRCode) {
-      new QRCode(el, {
-        text: buildQrUrl(machine),
-        width: 128, height: 128,
-        colorDark: '#0F172A', colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
-  }, 100);
-}
-
-function openPrintAll() {
-  const previewEl = document.getElementById('print-preview-content');
-  previewEl.innerHTML = '<div class="flex flex-wrap justify-center">' +
-    appData.machines.map((m, i) => generateQrCardHtml(m, 'qr-all-' + i)).join('') +
+  previewEl.innerHTML = '<div class="qr-grid-preview">' +
+    machines.map((m, i) => generateQrCardHtml(m, 'qr-prev-' + i)).join('') +
     '</div>';
   document.getElementById('print-modal').classList.remove('hidden');
   safeIcons();
+
   setTimeout(() => {
-    appData.machines.forEach((m, i) => {
-      const el = document.getElementById('qr-all-' + i);
+    machines.forEach((m, i) => {
+      const el = document.getElementById('qr-prev-' + i);
       if (el && window.QRCode) {
         new QRCode(el, {
           text: buildQrUrl(m),
-          width: 128, height: 128,
+          width: 124, height: 124,
           colorDark: '#0F172A', colorLight: '#FFFFFF',
           correctLevel: QRCode.CorrectLevel.M
         });
       }
     });
-  }, 300);
+  }, 120);
+}
+
+function printSingleQr(machine) {
+  openPrintModalWith([machine]);
+}
+
+function openPrintFiltered() {
+  openPrintModalWith(currentFilteredMachines.length ? currentFilteredMachines : appData.machines);
 }
 
 function executePrint() {
   const printArea = document.getElementById('print-area');
-  printArea.innerHTML = document.getElementById('print-preview-content').innerHTML;
-  printArea.classList.remove('hidden');
-  window.print();
-  printArea.classList.add('hidden');
-  printArea.innerHTML = '';
+  printArea.innerHTML = '<div class="qr-grid-print">' +
+    currentPrintMachines.map((m, i) => generateQrCardHtml(m, 'qr-prt-' + i)).join('') +
+    '</div>';
+
+  currentPrintMachines.forEach((m, i) => {
+    const el = document.getElementById('qr-prt-' + i);
+    if (el && window.QRCode) {
+      new QRCode(el, {
+        text: buildQrUrl(m),
+        width: 124, height: 124,
+        colorDark: '#0F172A', colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  });
+
+  // Give QRCode.js time to render all canvas/img elements before opening print dialog
+  setTimeout(() => {
+    window.print();
+  }, 350);
 }
 
 // ----------------------------------------------------------------
